@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Permissão × uso de relatórios de BI | Demo com dados fictícios</title>
+<meta name="description" content="Recriação, com dados fictícios, de um painel de governança de BI que compara quem tem permissão com quem de fato usa cada relatório.">
+<style>
+:root{--bg:#eef1f5;--card:#fff;--ink:#14213d;--muted:#667085;--line:#e2e6ec;--navy:#1d3557;--gray:#c4cad3;--orange:#e07a2f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+a{color:var(--navy)}
+.bar{background:var(--navy);color:#fff;padding:10px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.bar a{color:#fff;opacity:.85;text-decoration:none;font-size:13px}
+.bar h1{font-size:17px;margin:0;font-weight:600}
+.intro{max-width:1280px;margin:14px auto 0;padding:0 20px;color:var(--muted);font-size:13px}
+.filters{max-width:1280px;margin:12px auto;padding:0 20px;display:flex;gap:12px;flex-wrap:wrap}
+.filters label{display:flex;flex-direction:column;font-size:12px;color:var(--muted);gap:4px}
+.filters select{padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;min-width:160px;font:inherit;color:var(--ink)}
+.chip{align-self:flex-end;background:#fff3e8;border:1px solid #f3c9a6;color:#8a4310;border-radius:999px;padding:5px 12px;font-size:12px;cursor:pointer;display:none}
+.grid{max-width:1280px;margin:0 auto;padding:0 20px 20px;display:grid;grid-template-columns:1.25fr 1fr;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+.card h2{font-size:14px;margin:0}
+.card p.sub{margin:2px 0 10px;color:var(--muted);font-size:12px}
+.scroll{height:380px;overflow-y:auto}
+.h300{height:300px;position:relative}
+.foot{max-width:1280px;margin:0 auto;padding:0 20px 24px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.modal{position:fixed;inset:0;background:rgba(20,33,61,.45);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+.modal.open{display:flex}
+.panel{background:#fff;border-radius:12px;max-width:980px;width:100%;max-height:92vh;overflow:auto;padding:18px 20px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.panel h3{margin:0;font-size:16px}
+.x{border:0;background:none;font-size:22px;cursor:pointer;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:10px}
+.kpi span{font-size:12px;color:var(--muted)}
+.kpi strong{display:block;font-size:22px;color:var(--navy)}
+.adoption{height:12px;border-radius:6px;background:var(--gray);overflow:hidden;margin-top:10px}
+.adoption div{height:100%;background:var(--navy)}
+.tbl-wrap{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{position:sticky;top:0;background:#f7f8fa;font-weight:600}
+.s-ok{color:var(--navy);font-weight:600}.s-no{color:var(--orange);font-weight:600}
+.btn{border:1px solid var(--navy);background:var(--navy);color:#fff;border-radius:6px;padding:7px 12px;cursor:pointer;font:inherit}
+.note{color:var(--muted);font-size:12px;margin-top:8px}
+@media (max-width:900px){.grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>Monitoramento de aplicativos · Permissão × uso</h1>
+  <a href="../index.html#projetos">← voltar ao portfólio</a>
+</div>
+<p class="intro">Demonstração com <strong>dados fictícios</strong>, gerados no navegador. Recria a lógica de um painel que desenvolvi no Qlik Sense: cruzar quem tem permissão em cada relatório com quem realmente usou, para achar acessos ociosos e relatórios pouco adotados. Clique em um relatório para ver os detalhes.</p>
+
+<div class="filters">
+  <label>Período<select id="fPeriodo"><option value="30">Últimos 30 dias</option><option value="90" selected>Últimos 90 dias</option><option value="180">Últimos 180 dias</option></select></label>
+  <label>Área<select id="fArea"></select></label>
+  <label>Espaço<select id="fEspaco"></select></label>
+  <label>App<select id="fApp"></select></label>
+  <span class="chip" id="chipFaixa"></span>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h2>Permissão × uso por relatório</h2>
+    <p class="sub">Usuários com permissão que usaram no período e que não usaram. Ordenado por uso. Clique para abrir o detalhe.</p>
+    <div class="scroll"><div id="relWrap" style="position:relative"><canvas id="cRel"></canvas></div></div>
+  </div>
+  <div class="card">
+    <h2>Permissão × uso por grupo de origem</h2>
+    <p class="sub">Grupo de segurança que concedeu o acesso. Ordenado pelo volume sem uso.</p>
+    <div class="scroll" style="height:380px"><div style="position:relative;height:370px"><canvas id="cGrp"></canvas></div></div>
+  </div>
+  <div class="card">
+    <h2>Tempo desde o último uso</h2>
+    <p class="sub">Considera todo o histórico, sem o filtro de período. Linha tracejada: média por faixa.</p>
+    <div class="h300"><canvas id="cRec"></canvas></div>
+  </div>
+  <div class="card">
+    <h2>Relatórios por faixa de adoção</h2>
+    <p class="sub">Adoção = usuários que usaram ÷ usuários com permissão. Clique em uma faixa para filtrar.</p>
+    <div class="h300"><canvas id="cAdo"></canvas></div>
+  </div>
+</div>
+<div class="foot"><span>Monitoramento de aplicativos · Permissão × uso (demo)</span><span id="upd"></span></div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+  <div class="panel">
+    <div class="panel-head"><h3 id="mTitle"></h3><button class="x" id="mClose" aria-label="Fechar">×</button></div>
+    <div class="adoption"><div id="mBar"></div></div>
+    <div class="kpis">
+      <div class="kpi"><span>Adoção</span><strong id="kAdo"></strong></div>
+      <div class="kpi"><span>Sem uso</span><strong id="kSem"></strong></div>
+      <div class="kpi"><span>Acessos no período</span><strong id="kAce"></strong></div>
+      <div class="kpi"><span>Último uso</span><strong id="kUlt"></strong></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <strong>Usuários com permissão</strong><button class="btn" id="mExport">Exportar Excel</button>
+    </div>
+    <div class="tbl-wrap"><table><thead><tr><th>Situação</th><th>Usuário</th><th>E-mail</th><th>Setor</th><th>Cargo</th><th>Acessos</th><th>Último uso</th><th>Permissão via</th></tr></thead><tbody id="mBody"></tbody></table></div>
+    <p class="note">Uso = sessão com pasta visualizada. “-” = nunca usou. Dados fictícios.</p>
+  </div>
+</div>
+
+<script src="../assets/vendor/chart.umd.min.js"></script>
+<script>
+// ---------- gerador de dados fictícios (semente fixa: o painel é sempre igual) ----------
+let seed = 20261211;
+const rnd = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
+const pick = a => a[Math.floor(rnd() * a.length)];
+const NAVY='#1d3557', GRAY='#c4cad3', ORANGE='#e07a2f';
+
+const AREAS = {
+  'Operações':  {setores:['Loja','Logística','Prevenção de perdas'], cargos:['Gerente de loja','Subgerente','Coordenador','Supervisor']},
+  'Comercial':  {setores:['Compras','Marketing','Comercial'], cargos:['Comprador','Coordenador','Analista','Gerente']},
+  'RH':         {setores:['Departamento pessoal','Desenvolvimento','Remuneração'], cargos:['Analista','Coordenador','Assistente','Gerente']},
+  'Financeiro': {setores:['Controladoria','Contas a pagar','Fiscal'], cargos:['Analista','Coordenador','Gerente']},
+  'Diretoria':  {setores:['Diretoria'], cargos:['Diretor','Assessor']}
+};
+const GROUPS = {
+  'Gerentes de loja':'Operações','Supervisão de operações':'Operações','Compras':'Comercial','Comercial':'Comercial',
+  'RH corporativo':'RH','Financeiro':'Financeiro','Diretoria':'Diretoria'
+};
+const FIRST=['Ana','Bruno','Carla','Diego','Eduarda','Felipe','Gabriela','Henrique','Isabela','João','Karina','Lucas','Mariana','Natan','Olívia','Pedro','Rafaela','Sérgio','Tatiane','Vinícius','Yasmin','Caio','Letícia','Marcos','Paula','Rodrigo','Simone','Tiago','Bianca','Fábio'];
+const LAST=['Silva','Souza','Oliveira','Pereira','Costa','Rodrigues','Almeida','Nunes','Lima','Araújo','Ribeiro','Martins','Rocha','Carvalho','Gomes','Barbosa','Teixeira','Moreira','Cardoso','Mendes'];
+const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+
+const users=[]; const groupMembers={};
+Object.keys(GROUPS).forEach(g=>groupMembers[g]=[]);
+const sizes={'Gerentes de loja':120,'Supervisão de operações':40,'Compras':45,'Comercial':35,'RH corporativo':40,'Financeiro':30,'Diretoria':12};
+for (const [g,n] of Object.entries(sizes)) {
+  const area=GROUPS[g];
+  for (let i=0;i<n;i++){
+    const f=pick(FIRST), l=pick(LAST), id=users.length;
+    const u={id,nome:`${f} ${l}`,email:`${norm(f)}.${norm(l)}${id}@empresa-exemplo.com.br`,area,
+      setor:pick(AREAS[area].setores),cargo:g==='Gerentes de loja'?'Gerente de loja':pick(AREAS[area].cargos),grupo:g,
+      engaj: 0.55+rnd()*0.45};
+    users.push(u); groupMembers[g].push(u);
+  }
+}
+const APPS=[
+ ['Turnover','RH',['RH corporativo','Diretoria','Gerentes de loja']],
+ ['Absenteísmo','RH',['RH corporativo','Gerentes de loja','Supervisão de operações']],
+ ['Headcount e lotação','RH',['RH corporativo','Diretoria','Supervisão de operações']],
+ ['Treinamentos','RH',['RH corporativo','Gerentes de loja']],
+ ['Despesas de pessoal','RH',['RH corporativo','Financeiro','Diretoria']],
+ ['Banco de horas e ponto','RH',['RH corporativo','Gerentes de loja','Supervisão de operações']],
+ ['Cotas de aprendizes e PCD','RH',['RH corporativo']],
+ ['Terceiros','RH',['RH corporativo','Supervisão de operações']],
+ ['Vendas por loja','Comercial',['Comercial','Gerentes de loja','Diretoria','Supervisão de operações']],
+ ['Ruptura de gôndola','Comercial',['Compras','Gerentes de loja']],
+ ['Margem por categoria','Comercial',['Compras','Comercial','Diretoria']],
+ ['Desempenho de fornecedores','Comercial',['Compras']],
+ ['Quebras e perdas','Operações',['Supervisão de operações','Gerentes de loja']],
+ ['Produtividade de checkout','Operações',['Supervisão de operações','Gerentes de loja']],
+ ['DRE gerencial','Financeiro',['Financeiro','Diretoria']],
+ ['Fluxo de caixa','Financeiro',['Financeiro','Diretoria']],
+ ['Contas a pagar','Financeiro',['Financeiro']]
+];
+// popularidade de cada app (alguns bem adotados, outros quase esquecidos)
+const POP=[.85,.7,.6,.35,.55,.8,.12,.2,.9,.5,.45,.15,.65,.3,.75,.4,.05];
+const apps=APPS.map(([nome,espaco,grupos],i)=>({id:i,nome,espaco,grupos,pop:POP[i]}));
+
+const grants=[]; // {app,user,via,last (dias, null=nunca),hits:{30,90,180}}
+apps.forEach(a=>{
+  const seen=new Set();
+  const add=(u,via)=>{
+    if(seen.has(u.id))return; seen.add(u.id);
+    const p=a.pop*u.engaj;
+    let last=null;
+    if(rnd()<Math.min(.97,p+.3)){ last = Math.floor(Math.pow(rnd(), 1+p*6) * 365); }
+    const freq=p*1.4; // acessos/semana aprox.
+    const hits=d=> last===null||last>d?0:Math.max(1,Math.round(freq*d/7*(0.4+rnd())));
+    grants.push({app:a,user:u,via,last,hits:{30:hits(30),90:hits(90),180:hits(180)}});
+  };
+  a.grupos.forEach(g=>groupMembers[g].forEach(u=>add(u,g)));
+  const extra=2+Math.floor(rnd()*6);
+  for(let i=0;i<extra;i++) add(pick(users),'Acesso direto');
+});
+
+// ---------- filtros ----------
+const $=id=>document.getElementById(id);
+const fill=(sel,vals)=>{sel.innerHTML='<option value="">Todos</option>'+vals.map(v=>`<option>${v}</option>`).join('')};
+fill($('fArea'),Object.keys(AREAS)); fill($('fEspaco'),[...new Set(apps.map(a=>a.espaco))]);
+const refillApps=()=>{const e=$('fEspaco').value; const cur=$('fApp').value; fill($('fApp'),apps.filter(a=>!e||a.espaco===e).map(a=>a.nome)); if([...$('fApp').options].some(o=>o.value===cur))$('fApp').value=cur;};
+refillApps();
+let faixaSel=null;
+const BANDS=[['Alta (≥ 75%)',NAVY],['Média (50–74%)','#457b9d'],['Baixa (25–49%)','#a8c5da'],['Muito baixa (< 25%)',ORANGE],['Sem uso',GRAY]];
+const band=r=>r.usaram===0?4:r.ado>=.75?0:r.ado>=.5?1:r.ado>=.25?2:3;
+
+function filtered(){
+  const P=+$('fPeriodo').value, A=$('fArea').value, E=$('fEspaco').value, AP=$('fApp').value;
+  const gs=grants.filter(g=>(!A||g.user.area===A)&&(!E||g.app.espaco===E)&&(!AP||g.app.nome===AP));
+  return {P,gs,used:g=>g.last!==null&&g.last<=P};
+}
+function byApp(f){
+  const m=new Map();
+  f.gs.forEach(g=>{let r=m.get(g.app.id); if(!r){r={app:g.app,perm:0,usaram:0,hits:0,last:null,rows:[]};m.set(g.app.id,r)}
+    r.perm++; if(f.used(g)){r.usaram++;} r.hits+=g.hits[f.P]; if(g.last!==null&&(r.last===null||g.last<r.last))r.last=g.last; r.rows.push(g);});
+  const rs=[...m.values()]; rs.forEach(r=>r.ado=r.perm?r.usaram/r.perm:0); return rs;
+}
+
+// ---------- gráficos ----------
+Chart.defaults.font.family='system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+Chart.defaults.color='#667085'; Chart.defaults.locale='pt-BR';
+const stackedOpts=(onClick)=>({indexAxis:'y',maintainAspectRatio:false,responsive:true,
+  scales:{x:{stacked:true,grid:{color:'#eef0f3'}},y:{stacked:true,grid:{display:false},ticks:{color:'#14213d',autoSkip:false}}},
+  plugins:{legend:{position:'top',align:'start',labels:{boxWidth:12}}},onClick,
+  onHover:(e,el)=>{e.native.target.style.cursor=el.length&&onClick?'pointer':'default'}});
+const totalLabel={id:'totalLabel',afterDatasetsDraw(c){const {ctx}=c; const m0=c.getDatasetMeta(0),m1=c.getDatasetMeta(1);
+  ctx.save();ctx.font='11px system-ui';ctx.fillStyle='#14213d';ctx.textBaseline='middle';
+  m1.data.forEach((b,i)=>{const t=c.data.datasets[0].data[i]+c.data.datasets[1].data[i]; ctx.fillText(t,(b.x||m0.data[i].x)+5,b.y)});ctx.restore();}};
+
+let relRows=[];
+const cRel=new Chart($('cRel'),{type:'bar',data:{labels:[],datasets:[{label:'Usou no período',backgroundColor:NAVY,data:[]},{label:'Sem uso',backgroundColor:GRAY,data:[]}]},
+  options:{...stackedOpts((e,el)=>{if(el.length)openModal(relRows[el[0].index])}),layout:{padding:{right:30}}},plugins:[totalLabel]});
+const cGrp=new Chart($('cGrp'),{type:'bar',data:{labels:[],datasets:[{label:'Usou no período',backgroundColor:NAVY,data:[]},{label:'Sem uso',backgroundColor:GRAY,data:[]}]},
+  options:{...stackedOpts(null),layout:{padding:{right:30}}},plugins:[totalLabel]});
+const REC=['Até 7 dias','8–30 dias','31–90 dias','Mais de 90 dias','Nunca usou'];
+const cRec=new Chart($('cRec'),{data:{labels:REC,datasets:[
+  {type:'bar',label:'Usuários × relatório',data:[],backgroundColor:[NAVY,NAVY,NAVY,ORANGE,GRAY],borderRadius:4,order:2},
+  {type:'line',label:'Média',data:[],borderColor:'#14213d',borderDash:[6,4],borderWidth:1.5,pointRadius:0,order:1}]},
+  options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:'#14213d'}},y:{grid:{color:'#eef0f3'}}}}});
+const center={id:'center',afterDraw(c){const m=c.getDatasetMeta(0).data[0]; if(!m)return; const t=c.data.datasets[0].data.reduce((a,b)=>a+b,0);
+  const ctx=c.ctx;ctx.save();ctx.textAlign='center';ctx.fillStyle='#14213d';ctx.font='600 26px system-ui';ctx.fillText(t,m.x,m.y+4);
+  ctx.font='12px system-ui';ctx.fillStyle='#667085';ctx.fillText('relatórios',m.x,m.y+22);ctx.restore();}};
+const cAdo=new Chart($('cAdo'),{type:'doughnut',data:{labels:BANDS.map(b=>b[0]),datasets:[{data:[],backgroundColor:BANDS.map(b=>b[1]),borderWidth:2,borderColor:'#fff'}]},
+  options:{maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'right',labels:{boxWidth:12,color:'#14213d'}}},
+    onClick:(e,el)=>{if(!el.length)return; faixaSel=faixaSel===el[0].index?null:el[0].index; render();},
+    onHover:(e,el)=>{e.native.target.style.cursor=el.length?'pointer':'default'}},plugins:[center]});
+
+function render(){
+  const f=filtered(); let rs=byApp(f);
+  const chip=$('chipFaixa');
+  if(faixaSel!==null){chip.style.display='inline-block';chip.textContent=`Faixa: ${BANDS[faixaSel][0]}  ×`;} else chip.style.display='none';
+  // rosca: considera todos os relatórios filtrados
+  const cnt=[0,0,0,0,0]; rs.forEach(r=>cnt[band(r)]++); cAdo.data.datasets[0].data=cnt;
+  cAdo.data.datasets[0].offset=cnt.map((_,i)=>i===faixaSel?10:0); cAdo.update();
+  const rsF=faixaSel===null?rs:rs.filter(r=>band(r)===faixaSel);
+  const keep=new Set(rsF.map(r=>r.app.id)); const gsF=f.gs.filter(g=>keep.has(g.app.id));
+  relRows=rsF.sort((a,b)=>b.usaram-a.usaram||b.perm-a.perm);
+  $('relWrap').style.height=Math.max(140,relRows.length*26+50)+'px';
+  cRel.data.labels=relRows.map(r=>r.app.nome); cRel.data.datasets[0].data=relRows.map(r=>r.usaram);
+  cRel.data.datasets[1].data=relRows.map(r=>r.perm-r.usaram); cRel.resize(); cRel.update();
+  const gm=new Map(); gsF.forEach(g=>{const r=gm.get(g.via)||{u:0,n:0}; f.used(g)?r.u++:r.n++; gm.set(g.via,r)});
+  const gr=[...gm.entries()].sort((a,b)=>b[1].n-a[1].n);
+  cGrp.data.labels=gr.map(x=>x[0]); cGrp.data.datasets[0].data=gr.map(x=>x[1].u); cGrp.data.datasets[1].data=gr.map(x=>x[1].n); cGrp.update();
+  const rc=[0,0,0,0,0]; gsF.forEach(g=>rc[g.last===null?4:g.last<=7?0:g.last<=30?1:g.last<=90?2:3]++);
+  const avg=Math.round(rc.reduce((a,b)=>a+b,0)/5);
+  cRec.data.datasets[0].data=rc; cRec.data.datasets[1].data=rc.map(()=>avg); cRec.update();
+}
+['fPeriodo','fArea','fApp'].forEach(id=>$(id).addEventListener('change',render));
+$('fEspaco').addEventListener('change',()=>{refillApps();render()});
+$('chipFaixa').addEventListener('click',()=>{faixaSel=null;render()});
+
+// ---------- pop-up ----------
+let modalRows=[], modalApp='';
+const fmtLast=d=>d===null?'-':d===0?'hoje':`há ${d} dia${d>1?'s':''}`;
+function openModal(r){
+  const f=filtered(); modalApp=r.app.nome;
+  $('mTitle').textContent=`${r.app.nome} · espaço ${r.app.espaco}`;
+  $('mBar').style.width=(r.ado*100).toFixed(0)+'%';
+  $('kAdo').textContent=(r.ado*100).toFixed(0)+'%'; $('kSem').textContent=r.perm-r.usaram;
+  $('kAce').textContent=r.hits.toLocaleString('pt-BR'); $('kUlt').textContent=fmtLast(r.last);
+  modalRows=r.rows.slice().sort((a,b)=>(a.last??1e9)-(b.last??1e9)).map(g=>({sit:f.used(g)?'Usou':'Sem uso',ok:f.used(g),n:g.user.nome,e:g.user.email,s:g.user.setor,c:g.user.cargo,h:g.hits[f.P],l:fmtLast(g.last),v:g.via}));
+  $('mBody').innerHTML=modalRows.map(x=>`<tr><td class="${x.ok?'s-ok':'s-no'}">${x.sit}</td><td>${x.n}</td><td>${x.e}</td><td>${x.s}</td><td>${x.c}</td><td>${x.h}</td><td>${x.l}</td><td>${x.v}</td></tr>`).join('');
+  $('modal').classList.add('open');
+}
+$('mClose').onclick=()=>$('modal').classList.remove('open');
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')$('modal').classList.remove('open')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('modal').classList.remove('open')});
+$('mExport').onclick=()=>{
+  const head=['Situação','Usuário','E-mail','Setor','Cargo','Acessos','Último uso','Permissão via'];
+  const esc=v=>`"${String(v).replace(/"/g,'""')}"`;
+  const csv='﻿'+[head,...modalRows.map(x=>[x.sit,x.n,x.e,x.s,x.c,x.h,x.l,x.v])].map(r=>r.map(esc).join(';')).join('\r\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download=`permissao-uso_${norm(modalApp).replace(/\W+/g,'-')}.csv`; a.click(); URL.revokeObjectURL(a.href);
+};
+$('upd').textContent='Atualizado em '+new Date().toLocaleDateString('pt-BR')+' · dados fictícios';
+render();
+</script>
+</body>
+</html>
