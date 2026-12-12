@@ -140,11 +140,21 @@
           <span class="tag">TCC · Python · LightGBM</span>
         </div>
         <p>
-          Trabalho de conclusão em Ciência da Computação. Integrei dados agronômicos do IBGE
-          e meteorológicos do INMET de 2000 a 2024, criei variáveis de defasagem e sazonais
-          e comparei modelos de regressão com validação cruzada para séries temporais.
-          O LightGBM teve o melhor resultado, com R² médio de 0,85.
+          Trabalho de conclusão em Ciência da Computação (Atitus, 2025), com apoio de bolsa do
+          programa Venture Science, do CEDRA/SENAI-RS. O objetivo foi estimar o rendimento do
+          trigo por município a partir de dados públicos de produção e de clima.
         </p>
+        <ul class="feat">
+          <li><strong>Dados:</strong> produção agrícola municipal do IBGE (SIDRA/PAM) e dados horários das estações automáticas do INMET, de 2000 a 2024.</li>
+          <li><strong>Tratamento:</strong> padronização de colunas e municípios, limpeza de valores ausentes que mudavam de formato ao longo dos anos, troca das leituras com erro (-9999) por imputação, e defasagens de 1 a 3 anos para área, produção e rendimento.</li>
+          <li><strong>Modelagem:</strong> comparação de modelos de regressão no PyCaret com validação cruzada para séries temporais, para não usar dado futuro no treino. Base final com 1.588 linhas, 70% para treino e 30% para teste.</li>
+          <li><strong>Resultado:</strong> o LightGBM teve o melhor desempenho, com R² médio de 0,85 na validação. A análise de resíduos não mostrou viés sistemático, e as curvas de aprendizado mostraram um sobreajuste moderado, que o artigo discute.</li>
+          <li><strong>O que mais pesou:</strong> produção e área plantada, seguidas do histórico de rendimento, do ano e da umidade relativa do ar.</li>
+        </ul>
+        <figure class="fig">
+          <img src="assets/tcc-importancia-variaveis.jpg" alt="Gráfico de importância das variáveis do modelo LightGBM, com produção em toneladas e área plantada no topo" loading="lazy">
+          <figcaption>Importância das variáveis no modelo final (figura do artigo).</figcaption>
+        </figure>
         <div class="links">
           <a href="https://github.com/AlexandreKovaleski/Dados-TCC" target="_blank" rel="noopener">Dados e notebooks</a>
           <a href="https://github.com/AlexandreKovaleski/artigo_tcc" target="_blank" rel="noopener">Artigo</a>
@@ -182,27 +192,35 @@
           <div class="when">Mar/2026 – atual</div>
           <div>
             <h3>Analista de Dados Jr. · Comercial Zaffari</h3>
-            <p>
-              ETL e BI de RH no Qlik Sense Cloud. Integração de dados do Metadados, Consinco,
-              APIs de terceiros e planilhas do SharePoint. Apoio à migração do sistema de RH
-              para o Senior, mapeando dados e reconstruindo as bases para manter os painéis
-              funcionando. Também ajudo a manter o tenant do Qlik, com extensões e temas
-              próprios para o time.
-            </p>
+            <p>Responsável pelo ETL e pelo BI de Recursos Humanos no Qlik Sense Cloud, em um time de 7 analistas de dados.</p>
+            <ul class="feat">
+              <li>Entrei durante a migração do Power BI para o Qlik, quando o RH tinha 4 painéis. Hoje são cerca de 40, usados por mais de 100 pessoas entre diretoria, gerências, RH, Operações e Comercial.</li>
+              <li>Todos os painéis têm controle de acesso por linha (Section Access), para cada gestor ver só a sua equipe.</li>
+              <li>Mais de 12 painéis de remuneração variável, cobrindo mais de 6 mil colaboradores. O cálculo, que levava de 2 a 3 dias em planilhas, passou a sair em cerca de 20 minutos.</li>
+              <li>Cargas com Qlik Script e SQL a partir do sistema de RH (Metadados), do ERP (Consinco), de APIs de terceiros e de planilhas do SharePoint.</li>
+              <li>Na migração do sistema de RH para o Senior, mapeio os dados e reconstruo as bases para os painéis seguirem funcionando.</li>
+              <li>Ajudo a manter o tenant do Qlik: extensões e temas próprios para o time, monitoramento de uso dos apps e do armazenamento.</li>
+            </ul>
           </div>
         </li>
         <li>
           <div class="when">Mar/2024 – Jan/2026</div>
           <div>
             <h3>Técnico de Manutenção · Razor Computadores</h3>
-            <p>Validação de workstations. Criei um método de montagem que reduziu de 20% a 30% o tempo de entrega.</p>
+            <ul class="feat">
+              <li>Validação de workstations profissionais, com testes de desempenho e estabilidade antes da entrega.</li>
+              <li>Criei um método de montagem que reduziu de 20% a 30% o tempo de produção de cada máquina.</li>
+            </ul>
           </div>
         </li>
         <li>
           <div class="when">Mar/2023 – Mar/2024</div>
           <div>
-            <h3>Técnico de Suporte · Tekplan Informática</h3>
-            <p>Relatórios e consultas SQL para os usuários, o que ajudou a reduzir em cerca de 95% os chamados em aberto.</p>
+            <h3>Técnico de Suporte ao Usuário · Tekplan Informática</h3>
+            <ul class="feat">
+              <li>Primeiro atendimento de chamados de software, com diagnóstico e suporte remoto.</li>
+              <li>Criei relatórios SQL e conjuntos de dados sob medida para os clientes. Com isso e com a otimização das consultas, os chamados em aberto caíram cerca de 95%.</li>
+            </ul>
           </div>
         </li>
       </ol>
