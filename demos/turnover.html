@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turnover e retenção | Demo com dados fictícios</title>
+<meta name="description" content="Recriação, com dados fictícios, de um painel de turnover e retenção de colaboradores feito no Qlik Sense.">
+<style>
+:root{--bg:#eef1f5;--card:#fff;--ink:#14213d;--muted:#667085;--line:#e2e6ec;--navy:#123a6b;--navy2:#0d2a4f;--teal:#1f7a8c;--wine:#8e2c5c;--red:#d62f2f;--gray:#c4cad3;--amber:#f2a516}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+aside{background:var(--navy2);color:#fff;padding:16px 12px;display:flex;flex-direction:column;gap:6px}
+aside .logo{background:#fff;color:var(--navy2);border-radius:8px;padding:14px;font-weight:700;text-align:center;margin-bottom:8px}
+aside .logo small{display:block;font-weight:400;color:var(--muted);font-size:11px}
+aside .lbl{font-size:11px;opacity:.7;margin:10px 4px 2px}
+aside button.tab{all:unset;cursor:pointer;padding:8px 10px;border-radius:6px;font-size:13px}
+aside button.tab.on{background:#1f4d85}
+aside button.tab:hover{background:#1a4377}
+aside select{width:100%;padding:7px 8px;border-radius:6px;border:1px solid #2c5a92;background:#173c6a;color:#fff;font:inherit;font-size:13px}
+aside .f{display:flex;flex-direction:column;gap:3px;font-size:12px}
+aside .clear{margin-top:12px;background:#173c6a;border:1px solid #2c5a92;color:#fff;border-radius:6px;padding:7px;cursor:pointer;font:inherit;font-size:12px}
+aside .back{margin-top:auto;color:#cfe0f5;font-size:12px;text-decoration:none;padding:8px 4px}
+aside .upd{font-size:11px;opacity:.7;padding:0 4px}
+main{padding:14px;min-width:0}
+.note{background:#fff8e6;border:1px solid #f3dca0;color:#7a5600;border-radius:8px;padding:8px 12px;font-size:12.5px;margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.kpi h3{margin:0;font-size:14px;font-weight:600}
+.kpi .v{font-size:28px;font-weight:600;margin:2px 0 8px}
+.kpi .row{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)}
+.up{color:#178a3c;font-weight:600}.dn{color:var(--red);font-weight:600}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:1.6fr 1fr}.g2b{grid-template-columns:1fr 1.3fr}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+.card h2{font-size:14px;margin:0}
+.card .sub{margin:2px 0 8px;color:var(--muted);font-size:12px}
+.h260{position:relative;height:260px}.h300{position:relative;height:300px}.h560{position:relative;height:560px}
+.foot{color:var(--muted);font-size:11.5px;margin-top:6px}
+.sheet{display:none}.sheet.on{display:block}
+.stack{display:grid;gap:12px}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(2,1fr)}.g2,.g2b{grid-template-columns:1fr}}
+@media (max-width:760px){.app{grid-template-columns:1fr}aside{position:static}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="logo">Rede Exemplo<small>Turnover · dados fictícios</small></div>
+  <div class="lbl">Pastas</div>
+  <button class="tab on" data-s="resumo">Resumo gerencial</button>
+  <button class="tab" data-s="detalhe">Detalhamento gerencial</button>
+  <button class="tab" data-s="retencao">Retenção de colaboradores</button>
+  <div class="lbl">Filtros</div>
+  <label class="f">Divisão<select id="fDiv"></select></label>
+  <label class="f">Regional<select id="fReg"></select></label>
+  <label class="f">Filial<select id="fFil"></select></label>
+  <label class="f">Setor<select id="fSet"></select></label>
+  <button class="clear" id="clear">× Limpar filtros</button>
+  <a class="back" href="../index.html#projetos">← voltar ao portfólio</a>
+  <div class="upd" id="upd"></div>
+</aside>
+<main>
+  <div class="note">Demonstração com <strong>dados fictícios</strong>, gerados no navegador. Recria a estrutura de um painel de turnover que desenvolvi no Qlik Sense. Nenhum número, filial ou pessoa é real.</div>
+
+  <section class="sheet on" id="resumo">
+    <div class="kpis" id="kpis"></div>
+    <div class="grid g2">
+      <div class="stack">
+        <div class="card"><h2>Evolução mensal</h2><p class="sub">% de turnover do mês, comparado ao mesmo mês do ano anterior (linha tracejada)</p><div class="h260"><canvas id="cEvo"></canvas></div></div>
+        <div class="card"><h2>Admitidos e demitidos por mês</h2><p class="sub">Movimentação de 2026</p><div class="h260"><canvas id="cMov"></canvas></div></div>
+      </div>
+      <div class="card"><h2>Filiais com maior turnover</h2><p class="sub">Top 10 filiais · linha tracejada: média da rede</p><div class="h560"><canvas id="cTop"></canvas></div></div>
+    </div>
+  </section>
+
+  <section class="sheet" id="detalhe">
+    <div class="stack">
+      <div class="grid g2">
+        <div class="card"><h2>Turnover médio por filial</h2><p class="sub">Em vermelho, filiais acima da média</p><div class="h300"><canvas id="cFil"></canvas></div></div>
+        <div class="card"><h2>Por regional</h2><p class="sub">Turnover médio mensal, do maior para o menor</p><div class="h300"><canvas id="cReg"></canvas></div></div>
+      </div>
+      <div class="grid g2b">
+        <div class="card"><h2>Turnover médio por divisão</h2><p class="sub">Linha tracejada: média da rede</p><div class="h300"><canvas id="cDiv"></canvas></div></div>
+        <div class="card"><h2>Turnover médio por setor</h2><p class="sub">Linha tracejada: média da rede</p><div class="h300"><canvas id="cSet"></canvas></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sheet" id="retencao">
+    <div class="stack">
+      <div class="grid g2">
+        <div class="card"><h2>Retenção em 3 meses</h2><p class="sub">% dos admitidos no mês que seguiam ativos 3 meses depois · tracejado: ano anterior</p><div class="h260"><canvas id="cR3"></canvas></div></div>
+        <div class="card"><h2>Retenção média por regional</h2><p class="sub">3 meses (escuro) e 6 meses (claro)</p><div class="h260"><canvas id="cRReg"></canvas></div></div>
+      </div>
+      <div class="grid g2b">
+        <div class="card"><h2>Retenção média por divisão</h2><p class="sub">3 meses (escuro) e 6 meses (claro)</p><div class="h260"><canvas id="cRDiv"></canvas></div></div>
+        <div class="card"><h2>Retenção em 6 meses</h2><p class="sub">% dos admitidos no mês que seguiam ativos 6 meses depois · tracejado: ano anterior</p><div class="h260"><canvas id="cR6"></canvas></div></div>
+      </div>
+    </div>
+  </section>
+  <p class="foot">Turnover do mês = ((admitidos + demitidos) ÷ 2) ÷ ativos médios. Retenção só aparece para meses que já completaram o prazo.</p>
+</main>
+</div>
+
+<script src="../assets/vendor/chart.umd.min.js"></script>
+<script>
+// ---------- dados fictícios ----------
+let seed=7012026; const rnd=()=>(seed=(seed*1664525+1013904223)%4294967296)/4294967296;
+const MES=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const CUR=10; // 2026 vai até novembro (índice 10)
+const DIVS={'Supermercados':{n:22,base:.095,col:'#123a6b'},'Atacarejo':{n:10,base:.11,col:'#d62f2f'},'Centro de distribuição':{n:3,base:.09,col:'#9aa5b1'},'Administrativo':{n:1,base:.03,col:'#f2a516'}};
+const REGS=['Regional Norte','Regional Sul','Regional Leste','Regional Oeste','Regional Serra','Regional Litoral'];
+const SETORES={'Frente de caixa':1.35,'Padaria':1.1,'Açougue':1.05,'Hortifrúti':1.15,'Mercearia':.95,'Depósito':.9,'Administrativo':.55};
+const SEAS=[1.08,.92,1.18,1.0,.97,1.0,1.03,.96,1.02,1.05,.9,1.12];
+const fil=[]; let k=1;
+for(const [d,cfg] of Object.entries(DIVS)) for(let i=0;i<cfg.n;i++){
+  const code=String(k++).padStart(2,'0');
+  const name=d==='Administrativo'?'Escritório central':d==='Centro de distribuição'?`CD ${code}`:d==='Atacarejo'?`Atacarejo ${code}`:`Loja ${code}`;
+  fil.push({name,div:d,reg:d==='Administrativo'?'Regional Norte':REGS[Math.floor(rnd()*REGS.length)],fator:.7+rnd()*.65,base:cfg.base,size:d==='Administrativo'?420:d==='Centro de distribuição'?380:120+Math.floor(rnd()*220)});
+}
+// linhas: filial × setor × ano × mês
+const rows=[];
+fil.forEach(f=>{
+  const sets=f.div==='Administrativo'?['Administrativo']:f.div==='Centro de distribuição'?['Depósito','Administrativo']:Object.keys(SETORES).filter(s=>s!=='Administrativo'||rnd()<.5);
+  sets.forEach(s=>{
+    const share=s==='Administrativo'?.08:1/sets.length; const ativos0=Math.max(4,Math.round(f.size*share));
+    [2025,2026].forEach(ano=>{
+      const trend=ano===2026?1.05:1;
+      for(let m=0;m<12;m++){ if(ano===2026&&m>CUR)break;
+        const t=f.base*f.fator*SETORES[s]*SEAS[m]*trend*(.8+rnd()*.4);
+        const ativos=ativos0*(ano===2026?1.08:1)*(.97+rnd()*.06);
+        const dem=Math.max(0,Math.round(ativos*t*(0.85+rnd()*.3))); const adm=Math.max(0,Math.round(ativos*t*(0.9+rnd()*.35)));
+        const vol=Math.round(dem*(.45+rnd()*.2));
+        const r3=Math.min(.95,Math.max(.2,.58-(t-.09)*2+(rnd()-.5)*.18)); const r6=Math.max(.15,r3-.08-rnd()*.08);
+        rows.push({f,div:f.div,reg:f.reg,fil:f.name,set:s,ano,m,ativos,adm,dem,vol,r3,r6});
+      }
+    });
+  });
+});
+
+// ---------- filtros ----------
+const $=id=>document.getElementById(id);
+const opts=(sel,vals)=>{const c=sel.value;sel.innerHTML='<option value="">Todos</option>'+vals.map(v=>`<option>${v}</option>`).join('');if(vals.includes(c))sel.value=c;};
+function refreshOpts(){
+  opts($('fDiv'),Object.keys(DIVS)); opts($('fReg'),REGS);
+  const d=$('fDiv').value,r=$('fReg').value;
+  opts($('fFil'),fil.filter(f=>(!d||f.div===d)&&(!r||f.reg===r)).map(f=>f.name));
+  opts($('fSet'),Object.keys(SETORES));
+}
+refreshOpts();
+const sel=()=>{const d=$('fDiv').value,r=$('fReg').value,f=$('fFil').value,s=$('fSet').value;return rows.filter(x=>(!d||x.div===d)&&(!r||x.reg===r)&&(!f||x.fil===f)&&(!s||x.set===s));};
+
+// agregações
+function agg(rs){ // por mês: soma
+  const a={ativos:0,adm:0,dem:0,vol:0,meses:new Set()};
+  rs.forEach(x=>{a.ativos+=x.ativos;a.adm+=x.adm;a.dem+=x.dem;a.vol+=x.vol;a.meses.add(x.m)});
+  const n=a.meses.size||1; a.ativosMed=a.ativos/n; a.to=a.ativos?((a.adm+a.dem)/2)/a.ativos:0; a.n=n; return a;
+}
+const byMonth=(rs,ano)=>MES.map((_,m)=>{const r=rs.filter(x=>x.ano===ano&&x.m===m);return r.length?agg(r):null;});
+const groupTo=(rs,key)=>{const m=new Map();rs.forEach(x=>{(m.get(x[key])||m.set(x[key],[]).get(x[key])).push(x)});return [...m.entries()].map(([k,v])=>({k,to:agg(v).to,ativos:agg(v).ativosMed}))};
+const wavg=(rs,f)=>{let s=0,w=0;rs.forEach(x=>{s+=x[f]*x.adm;w+=x.adm});return w?s/w:0};
+const pct=(v,d=2)=>(v*100).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d})+'%';
+const num=v=>Math.round(v).toLocaleString('pt-BR');
+
+// ---------- gráficos ----------
+Chart.defaults.font.family='system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif'; Chart.defaults.color='#667085'; Chart.defaults.locale='pt-BR';
+const NAVY='#123a6b',TEAL='#1f7a8c',WINE='#8e2c5c',RED='#d62f2f',GRAY='#c4cad3';
+const valLabels={id:'valLabels',afterDatasetsDraw(c,_,o){if(!o||!o.on)return;const ctx=c.ctx;ctx.save();ctx.font='10.5px system-ui';ctx.fillStyle='#14213d';
+  c.data.datasets.forEach((ds,i)=>{if(ds.type==='line'&&!o.lines)return;if(ds.noLabel)return;const meta=c.getDatasetMeta(i);if(meta.hidden)return;
+    meta.data.forEach((el,j)=>{const v=ds.data[j];if(v==null)return;const t=o.fmt(v);
+      if(c.options.indexAxis==='y'){ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(t,el.x+4,el.y);}
+      else{ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText(t,el.x,el.y-4);}})});ctx.restore();}};
+const avgLine={id:'avgLine',afterDatasetsDraw(c,_,o){if(!o||o.v==null)return;const ctx=c.ctx,ca=c.chartArea;ctx.save();ctx.setLineDash([5,4]);ctx.strokeStyle='#6b7a90';ctx.lineWidth=1.2;ctx.beginPath();
+  if(c.options.indexAxis==='y'){const x=c.scales.x.getPixelForValue(o.v);ctx.moveTo(x,ca.top);ctx.lineTo(x,ca.bottom);}else{const y=c.scales.y.getPixelForValue(o.v);ctx.moveTo(ca.left,y);ctx.lineTo(ca.right,y);}
+  ctx.stroke();ctx.restore();}};
+Chart.register(valLabels,avgLine);
+const pctAxis={ticks:{callback:v=>pct(v,0)},grid:{color:'#eef0f3'}};
+const base=(extra={})=>({maintainAspectRatio:false,responsive:true,animation:{duration:300},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.dataset.label||''} ${typeof c.raw==='number'&&c.raw<2?pct(c.raw):num(c.raw)}`}}},...extra});
+const mk=(id,cfg)=>new Chart($(id),cfg);
+
+const cEvo=mk('cEvo',{type:'line',data:{labels:MES,datasets:[{label:'2026',borderColor:TEAL,backgroundColor:TEAL,data:[],tension:.15},{label:'2025',borderColor:WINE,backgroundColor:WINE,borderDash:[5,4],data:[],tension:.15,noLabel:true}]},
+  options:base({plugins:{legend:{display:true,position:'top',align:'end',labels:{boxWidth:10}},valLabels:{on:true,lines:true,fmt:v=>pct(v)}},scales:{y:{grid:{color:'#eef0f3'},ticks:{callback:v=>pct(v,1)},grace:'15%'},x:{grid:{display:false}}}})});
+const cMov=mk('cMov',{type:'bar',data:{labels:MES,datasets:[{label:'Admitidos',backgroundColor:NAVY,data:[]},{label:'Demitidos',backgroundColor:'#9fb0c4',data:[]}]},
+  options:base({plugins:{legend:{display:true,position:'top',align:'end',labels:{boxWidth:10}},valLabels:{on:true,fmt:num}},scales:{y:{grid:{color:'#eef0f3'},grace:'10%'},x:{grid:{display:false}}}})});
+const hbar=(id,col)=>mk(id,{type:'bar',data:{labels:[],datasets:[{label:'Turnover',backgroundColor:col,data:[],borderRadius:3}]},
+  options:base({indexAxis:'y',layout:{padding:{right:46}},plugins:{legend:{display:false},valLabels:{on:true,fmt:v=>pct(v)},avgLine:{}},scales:{x:{...pctAxis,display:false},y:{grid:{display:false},ticks:{color:'#14213d'}}}})});
+const cTop=hbar('cTop',NAVY), cReg=hbar('cReg',NAVY), cDiv=hbar('cDiv',[]), cSet=hbar('cSet',NAVY);
+const cFil=mk('cFil',{type:'bar',data:{labels:[],datasets:[{label:'Turnover',data:[],backgroundColor:[],borderRadius:3}]},
+  options:base({plugins:{legend:{display:false},avgLine:{},valLabels:{on:false}},scales:{y:{...pctAxis},x:{grid:{display:false},ticks:{autoSkip:false,maxRotation:90,minRotation:60,font:{size:10}}}}})});
+const retLine=id=>mk(id,{type:'line',data:{labels:MES,datasets:[{label:'2026',borderColor:TEAL,backgroundColor:TEAL,data:[],tension:.15,spanGaps:false},{label:'2025',borderColor:WINE,backgroundColor:WINE,borderDash:[5,4],data:[],tension:.15}]},
+  options:base({plugins:{legend:{display:true,position:'top',align:'end',labels:{boxWidth:10}},valLabels:{on:true,lines:true,fmt:v=>pct(v,1)}},scales:{y:{grid:{color:'#eef0f3'},ticks:{callback:v=>pct(v,0)},grace:'12%'},x:{grid:{display:false}}}})});
+const cR3=retLine('cR3'), cR6=retLine('cR6');
+const pair=id=>mk(id,{type:'bar',data:{labels:[],datasets:[{label:'3 meses',backgroundColor:NAVY,data:[],borderRadius:3},{label:'6 meses',backgroundColor:'#7d97b8',data:[],borderRadius:3}]},
+  options:base({indexAxis:'y',layout:{padding:{right:46}},plugins:{valLabels:{on:true,fmt:v=>pct(v,1)}},scales:{x:{display:false,max:1},y:{grid:{display:false},ticks:{color:'#14213d'}}}})});
+const cRReg=pair('cRReg'), cRDiv=pair('cRDiv');
+
+function kpi(t,v,l1,v1,l2,v2,cls=''){return `<div class="kpi"><h3>${t}</h3><div class="v">${v}</div><div class="row"><span>${l1}</span><span class="${cls}">${v1}</span></div><div class="row"><span>${l2}</span><span>${v2}</span></div></div>`;}
+const arrow=(d,inv)=>{const good=inv?d<0:d>0;return {cls:good?'up':'dn',s:(d>=0?'▲ +':'▼ ')};};
+
+function render(){
+  const rs=sel(); const y26=rs.filter(x=>x.ano===2026), y25=rs.filter(x=>x.ano===2025);
+  const y25same=y25.filter(x=>x.m<=CUR);
+  const a=agg(y26), b=agg(y25same), bFull=agg(y25);
+  const dTo=(a.to-b.to)*100, dAt=b.ativosMed?(a.ativosMed/b.ativosMed-1):0, dAd=b.adm?(a.adm/b.adm-1):0, dDe=b.dem?(a.dem/b.dem-1):0;
+  const ar1=arrow(dTo,true),ar2=arrow(dAt),ar3=arrow(dAd),ar4=arrow(dDe,true);
+  $('kpis').innerHTML=
+    kpi('Turnover médio mensal',pct(a.to),'variação',`${ar1.s}${dTo.toLocaleString('pt-BR',{maximumFractionDigits:2})} p.p.`,'média 2025',pct(bFull.to),ar1.cls)+
+    kpi('Ativos médios',num(a.ativosMed),'vs 2025',`${ar2.s}${pct(Math.abs(dAt),1)}`,'média 2025',num(bFull.ativosMed),ar2.cls)+
+    kpi('Admitidos',num(a.adm),`média de ${num(a.adm/a.n)} por mês`,'','vs 2025',`${ar3.s}${pct(Math.abs(dAd),1)}`)+
+    kpi('Demitidos',num(a.dem),`média de ${num(a.dem/a.n)} por mês`,'','vs 2025',`${ar4.s}${pct(Math.abs(dDe),1)}`)+
+    kpi('Desligamentos voluntários',pct(a.dem?a.vol/a.dem:0,1),'total de demissões',num(a.dem),'média por mês',num(a.vol/a.n));
+  const m26=byMonth(rs,2026), m25=byMonth(rs,2025);
+  cEvo.data.datasets[0].data=m26.map(x=>x&&x.to); cEvo.data.datasets[1].data=m25.map(x=>x&&x.to); cEvo.update();
+  cMov.data.datasets[0].data=m26.map(x=>x&&x.adm); cMov.data.datasets[1].data=m26.map(x=>x&&x.dem); cMov.update();
+  const avg=a.to;
+  const gf=groupTo(y26,'fil').sort((p,q)=>q.to-p.to);
+  const top=gf.slice(0,10); cTop.data.labels=top.map(x=>x.k); cTop.data.datasets[0].data=top.map(x=>x.to); cTop.options.plugins.avgLine.v=avg; cTop.update();
+  const gfa=gf.slice().sort((p,q)=>p.k.localeCompare(q.k,'pt-BR',{numeric:true}));
+  cFil.data.labels=gfa.map(x=>x.k); cFil.data.datasets[0].data=gfa.map(x=>x.to); cFil.data.datasets[0].backgroundColor=gfa.map(x=>x.to>avg?RED:NAVY); cFil.options.plugins.avgLine.v=avg; cFil.update();
+  const gr=groupTo(y26,'reg').sort((p,q)=>q.to-p.to); cReg.data.labels=gr.map(x=>x.k); cReg.data.datasets[0].data=gr.map(x=>x.to); cReg.options.plugins.avgLine.v=avg; cReg.update();
+  const gd=groupTo(y26,'div').sort((p,q)=>q.to-p.to); cDiv.data.labels=gd.map(x=>x.k); cDiv.data.datasets[0].data=gd.map(x=>x.to); cDiv.data.datasets[0].backgroundColor=gd.map(x=>DIVS[x.k].col); cDiv.options.plugins.avgLine.v=avg; cDiv.update();
+  const gs=groupTo(y26,'set').sort((p,q)=>q.to-p.to); cSet.data.labels=gs.map(x=>x.k); cSet.data.datasets[0].data=gs.map(x=>x.to); cSet.options.plugins.avgLine.v=avg; cSet.update();
+  // retenção: 2026 só meses que já completaram o prazo
+  const ret=(ano,f,lim)=>MES.map((_,m)=>{if(ano===2026&&m>CUR-lim)return null;const r=rs.filter(x=>x.ano===ano&&x.m===m);return r.length?wavg(r,f):null;});
+  cR3.data.datasets[0].data=ret(2026,'r3',3); cR3.data.datasets[1].data=ret(2025,'r3',0); cR3.update();
+  cR6.data.datasets[0].data=ret(2026,'r6',6); cR6.data.datasets[1].data=ret(2025,'r6',0); cR6.update();
+  const rg=key=>{const m=new Map();y26.forEach(x=>{(m.get(x[key])||m.set(x[key],[]).get(x[key])).push(x)});return [...m.entries()].map(([k,v])=>({k,r3:wavg(v,'r3'),r6:wavg(v,'r6')})).sort((p,q)=>q.r3-p.r3);};
+  const rr=rg('reg'); cRReg.data.labels=rr.map(x=>x.k); cRReg.data.datasets[0].data=rr.map(x=>x.r3); cRReg.data.datasets[1].data=rr.map(x=>x.r6); cRReg.update();
+  const rd=rg('div'); cRDiv.data.labels=rd.map(x=>x.k); cRDiv.data.datasets[0].data=rd.map(x=>x.r3); cRDiv.data.datasets[1].data=rd.map(x=>x.r6); cRDiv.update();
+}
+['fDiv','fReg'].forEach(id=>$(id).addEventListener('change',()=>{refreshOpts();render()}));
+['fFil','fSet'].forEach(id=>$(id).addEventListener('change',render));
+$('clear').onclick=()=>{['fDiv','fReg','fFil','fSet'].forEach(id=>$(id).value='');refreshOpts();render();};
+document.querySelectorAll('button.tab').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('button.tab').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.sheet').forEach(s=>s.classList.toggle('on',s.id===b.dataset.s));
+  Chart.instances && Object.values(Chart.instances).forEach(c=>c.resize());
+});
+$('upd').textContent='Atualizado em '+new Date().toLocaleDateString('pt-BR');
+render();
+</script>
+</body>
+</html>
