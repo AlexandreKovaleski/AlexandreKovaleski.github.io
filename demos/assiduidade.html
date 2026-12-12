@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prêmio de assiduidade | Demo com dados fictícios</title>
+<meta name="description" content="Recriação, com dados fictícios, de um painel de remuneração variável por assiduidade feito no Qlik Sense.">
+<style>
+:root{--bg:#eef1f5;--card:#fff;--ink:#14213d;--muted:#667085;--line:#e2e6ec;--navy:#123a6b;--navy2:#0d2a4f;--teal:#8fd3d1;--amber:#f2a516;--red:#d62f2f;--green:#178a3c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+aside{background:var(--navy2);color:#fff;padding:16px 12px;display:flex;flex-direction:column;gap:6px}
+aside .logo{background:#fff;color:var(--navy2);border-radius:8px;padding:14px;font-weight:700;text-align:center;margin-bottom:8px}
+aside .logo small{display:block;font-weight:400;color:var(--muted);font-size:11px}
+aside .lbl{font-size:11px;opacity:.7;margin:10px 4px 2px}
+aside button.tab{all:unset;cursor:pointer;padding:8px 10px;border-radius:6px;font-size:13px}
+aside button.tab.on{background:#1f4d85}
+aside button.tab:hover{background:#1a4377}
+aside select{width:100%;padding:7px 8px;border-radius:6px;border:1px solid #2c5a92;background:#173c6a;color:#fff;font:inherit;font-size:13px}
+aside .f{display:flex;flex-direction:column;gap:3px;font-size:12px}
+aside .clear{margin-top:12px;background:#173c6a;border:1px solid #2c5a92;color:#fff;border-radius:6px;padding:7px;cursor:pointer;font:inherit;font-size:12px}
+aside .back{margin-top:auto;color:#cfe0f5;font-size:12px;text-decoration:none;padding:8px 4px}
+aside .upd{font-size:11px;opacity:.7;padding:0 4px}
+main{padding:14px;min-width:0}
+.note{background:#fff8e6;border:1px solid #f3dca0;color:#7a5600;border-radius:8px;padding:8px 12px;font-size:12.5px;margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.kpi h3{margin:0;font-size:13.5px;font-weight:600}
+.kpi .v{font-size:25px;font-weight:600;margin:2px 0}
+.kpi small{color:var(--muted);font-size:11.5px}
+.grid{display:grid;gap:12px;margin-bottom:12px;grid-template-columns:1fr 1fr}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+.card h2{font-size:14px;margin:0}
+.card .sub{margin:2px 0 8px;color:var(--muted);font-size:12px}
+.h260{position:relative;height:260px}.h240{position:relative;height:240px}
+.scroll{height:420px;overflow-y:auto}
+.tbl{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.tbl.tall{max-height:calc(100vh - 190px)}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{position:sticky;top:0;background:#f7f8fa;font-weight:600}
+td.n,th.n{text-align:right}
+tr.tot td{font-weight:600;background:#fbfbfc}
+.sheet{display:none}.sheet.on{display:block}
+.tools{display:flex;gap:10px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.tools input{padding:7px 10px;border:1px solid var(--line);border-radius:6px;font:inherit;min-width:240px}
+.btn{border:1px solid var(--navy);background:var(--navy);color:#fff;border-radius:6px;padding:7px 12px;cursor:pointer;font:inherit}
+.rules{font-size:12px;color:var(--muted);margin-top:4px}
+@media (max-width:1250px){.kpis{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:1fr}}
+@media (max-width:760px){.app{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="logo">Rede Exemplo<small>Prêmio de assiduidade · dados fictícios</small></div>
+  <div class="lbl">Pastas</div>
+  <button class="tab on" data-s="visao">Visão gerencial</button>
+  <button class="tab" data-s="premio">Prêmio por colaborador</button>
+  <div class="lbl">Filtros</div>
+  <label class="f">Mês<select id="fMes"></select></label>
+  <label class="f">Regional<select id="fReg"></select></label>
+  <label class="f">Divisão<select id="fDiv"></select></label>
+  <label class="f">Filial<select id="fFil"></select></label>
+  <label class="f">Cargo<select id="fCar"></select></label>
+  <button class="clear" id="clear">× Limpar filtros</button>
+  <a class="back" href="../index.html#projetos">← voltar ao portfólio</a>
+  <div class="upd" id="upd"></div>
+</aside>
+<main>
+  <div class="note">Demonstração com <strong>dados fictícios</strong> e <strong>regras de exemplo</strong>, gerados no navegador. Recria a estrutura de um painel de remuneração variável que desenvolvi no Qlik Sense. Nenhuma pessoa, valor ou filial é real.</div>
+
+  <section class="sheet on" id="visao">
+    <div class="kpis" id="kpis"></div>
+    <div class="grid">
+      <div class="card"><h2>Evolução do valor pago</h2><p class="sub">Valor final do prêmio por mês · tracejado: média do período</p><div class="h260"><canvas id="cPago"></canvas></div></div>
+      <div class="card"><h2>Evolução de faltas</h2><p class="sub">Total de faltas e colaboradores com pelo menos uma falta</p><div class="h260"><canvas id="cFaltas"></canvas></div></div>
+    </div>
+    <div class="grid">
+      <div class="card"><h2>Inelegíveis por motivo</h2><p class="sub">Colaboradores fora da regra do prêmio no mês</p><div class="h240"><canvas id="cIneg"></canvas></div></div>
+      <div class="card"><h2>Onde o prêmio é perdido</h2><p class="sub" id="perdaSub"></p><div class="h240"><canvas id="cPerda"></canvas></div></div>
+    </div>
+    <div class="grid">
+      <div class="card"><h2>Aproveitamento por loja</h2><p class="sub">Valor final ÷ bônus potencial · tracejado: média</p><div class="scroll"><div id="aprWrap" style="position:relative"><canvas id="cApr"></canvas></div></div></div>
+      <div class="card"><h2>Detalhamento por lojas</h2><p class="sub">&nbsp;</p>
+        <div class="tbl"><table><thead><tr><th>Filial</th><th class="n">Elegíveis</th><th class="n">Inelegíveis</th><th class="n">Bônus potencial</th><th class="n">Valor final</th></tr></thead><tbody id="tLojas"></tbody></table></div>
+      </div>
+    </div>
+    <p class="rules">Regras de exemplo: o bônus é proporcional aos dias trabalhados; 1 falta reduz o prêmio em 50%; 2 ou mais faltas ou uma suspensão zeram o prêmio.</p>
+  </section>
+
+  <section class="sheet" id="premio">
+    <div class="card">
+      <h2>Detalhamento de colaboradores</h2><p class="sub">Consolidado de todas as lojas, no mês e filtros selecionados</p>
+      <div class="tools"><input id="busca" placeholder="Buscar por nome, matrícula ou cargo"><button class="btn" id="exp">Exportar Excel</button><span id="cont" class="rules"></span></div>
+      <div class="tbl tall"><table><thead><tr><th>Filial</th><th>Matrícula</th><th>Nome</th><th>Cargo</th><th class="n">Bônus potencial</th><th class="n">Afastamentos</th><th class="n">Faltas</th><th class="n">Suspensões</th><th class="n">Dias trabalhados</th><th class="n">Valor final</th></tr></thead><tbody id="tCol"></tbody></table></div>
+    </div>
+  </section>
+</main>
+</div>
+
+<script src="../assets/vendor/chart.umd.min.js"></script>
+<script>
+// ---------- dados fictícios ----------
+let seed=1312026; const rnd=()=>(seed=(seed*1664525+1013904223)%4294967296)/4294967296; const pick=a=>a[Math.floor(rnd()*a.length)];
+const pois=l=>{let L=Math.exp(-l),k=0,p=1;do{k++;p*=rnd()}while(p>L);return k-1};
+const MESES=['Maio','Junho','Julho','Agosto','Setembro','Outubro'];
+const REGS=['Regional Norte','Regional Sul','Regional Leste','Regional Oeste','Regional Serra'];
+const DIVS=['Supermercados','Atacarejo','Centro de distribuição'];
+const CARGOS_EL={'Operador de caixa':280,'Repositor':260,'Açougueiro':300,'Padeiro':300,'Auxiliar de limpeza':240,'Fiscal de caixa':300,'Empacotador':220,'Conferente':300,'Atendente':260,'Operador de empilhadeira':320};
+const CARGOS_IN={'Gerente':'Gerente','Supervisor':'Supervisor','Analista':'Analista','Aprendiz':'Aprendiz'};
+const FIRST=['Ana','Bruno','Carla','Diego','Eduarda','Felipe','Gabriela','Henrique','Isabela','João','Karina','Lucas','Mariana','Natan','Olívia','Pedro','Rafaela','Sérgio','Tatiane','Vinícius','Yasmin','Caio','Letícia','Marcos','Paula','Rodrigo','Simone','Tiago','Bianca','Fábio','Luana','Otávio'];
+const LAST=['Silva','Souza','Oliveira','Pereira','Costa','Rodrigues','Almeida','Nunes','Lima','Araújo','Ribeiro','Martins','Rocha','Carvalho','Gomes','Barbosa','Teixeira','Moreira','Cardoso','Mendes'];
+const lojas=[];
+for(let i=1;i<=30;i++){const div=i<=19?'Supermercados':i<=27?'Atacarejo':'Centro de distribuição';
+  lojas.push({nome:(div==='Supermercados'?'Loja ':div==='Atacarejo'?'Atacarejo ':'CD ')+String(i).padStart(2,'0'),div,reg:div==='Centro de distribuição'?'Regional Norte':pick(REGS),cult:.6+rnd()*.9,size:40+Math.floor(rnd()*140)});}
+const colabs=[]; let mat=100000;
+lojas.forEach(l=>{for(let i=0;i<l.size;i++){
+  const r=rnd(); let cargo,inel=null;
+  if(r<.04){cargo=pick(Object.keys(CARGOS_IN));inel=CARGOS_IN[cargo];}
+  else{cargo=l.div==='Centro de distribuição'?pick(['Conferente','Operador de empilhadeira','Repositor','Auxiliar de limpeza']):pick(Object.keys(CARGOS_EL).filter(c=>c!=='Operador de empilhadeira'&&c!=='Conferente'||rnd()<.2));
+    if(rnd()<.16)inel='Fora da escala elegível';}
+  colabs.push({mat:String(mat+=1+Math.floor(rnd()*7)),nome:`${pick(FIRST)} ${pick(LAST)} ${pick(LAST)}`,loja:l,cargo,inel,risco:.03+rnd()*.12*l.cult});
+}});
+// linhas por colaborador × mês
+const rows=[];
+colabs.forEach(c=>MESES.forEach((m,mi)=>{
+  const trend=1+mi*.09;
+  const pot=c.inel?0:CARGOS_EL[c.cargo]||250;
+  let faltas=pois(c.risco*trend*3); const susp=rnd()<.004*trend?1:0;
+  const afast=rnd()<.06?1+Math.floor(rnd()*20):0; const adm=rnd()<.025?1+Math.floor(rnd()*25):0;
+  const dias=30-Math.min(29,afast+adm);
+  let fator=dias/30, perdaAf=pot*(1-fator), base=pot*fator, final=base, motivo=null, perdaM=0;
+  if(!c.inel){ if(susp){motivo='Suspensão (perde 100%)';perdaM=base;final=0;}
+    else if(faltas>=2){motivo='2 ou mais faltas (perde 100%)';perdaM=base;final=0;}
+    else if(faltas===1){motivo='1 falta (perde 50%)';perdaM=base/2;final=base/2;} }
+  rows.push({c,mi,pot,faltas,susp,afast:afast+adm,dias,final,perdaAf:c.inel?0:perdaAf,motivo,perdaM});
+}));
+
+// ---------- filtros ----------
+const $=id=>document.getElementById(id);
+const fill=(s,v,all=true)=>{const cur=s.value;s.innerHTML=(all?'<option value="">Todos</option>':'')+v.map((x,i)=>`<option value="${x}">${x}</option>`).join('');if([...s.options].some(o=>o.value===cur))s.value=cur;};
+fill($('fMes'),MESES,false); $('fMes').value='Outubro';
+const refreshOpts=()=>{fill($('fReg'),REGS);fill($('fDiv'),DIVS);const r=$('fReg').value,d=$('fDiv').value;fill($('fFil'),lojas.filter(l=>(!r||l.reg===r)&&(!d||l.div===d)).map(l=>l.nome));fill($('fCar'),[...Object.keys(CARGOS_EL),...Object.keys(CARGOS_IN)]);};
+refreshOpts();
+const base=()=>{const r=$('fReg').value,d=$('fDiv').value,f=$('fFil').value,c=$('fCar').value;return rows.filter(x=>(!r||x.c.loja.reg===r)&&(!d||x.c.loja.div===d)&&(!f||x.c.loja.nome===f)&&(!c||x.c.cargo===c));};
+const brl=v=>v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const n0=v=>Math.round(v).toLocaleString('pt-BR'); const pc=(v,d=2)=>(v*100).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d})+'%';
+
+// ---------- gráficos ----------
+Chart.defaults.font.family='system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif'; Chart.defaults.color='#667085'; Chart.defaults.locale='pt-BR';
+const NAVY='#123a6b';
+const labels={id:'labels',afterDatasetsDraw(c,_,o){if(!o||!o.fmt)return;const ctx=c.ctx;ctx.save();ctx.font='10.5px system-ui';ctx.fillStyle='#14213d';
+  c.data.datasets.forEach((ds,i)=>{if(ds.type==='line')return;c.getDatasetMeta(i).data.forEach((el,j)=>{const v=ds.data[j];if(v==null)return;
+    if(c.options.indexAxis==='y'){ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(o.fmt(v),el.x+4,el.y);}else{ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText(o.fmt(v),el.x,el.y-3);}})});ctx.restore();}};
+const avgLine={id:'avgLine',afterDatasetsDraw(c,_,o){if(!o||o.v==null)return;const ctx=c.ctx,ca=c.chartArea;ctx.save();ctx.setLineDash([5,4]);ctx.strokeStyle='#f2a516';ctx.lineWidth=1.6;ctx.beginPath();
+  if(c.options.indexAxis==='y'){const x=c.scales.x.getPixelForValue(o.v);ctx.moveTo(x,ca.top);ctx.lineTo(x,ca.bottom);}else{const y=c.scales.y.getPixelForValue(o.v);ctx.moveTo(ca.left,y);ctx.lineTo(ca.right,y);}ctx.stroke();ctx.restore();}};
+Chart.register(labels,avgLine);
+const leg={display:true,position:'top',align:'end',labels:{boxWidth:10}};
+const cPago=new Chart($('cPago'),{type:'bar',data:{labels:MESES,datasets:[{label:'Valor a pagar',data:[],backgroundColor:NAVY,borderRadius:3}]},
+  options:{maintainAspectRatio:false,plugins:{legend:{display:false},labels:{fmt:brl},avgLine:{}},scales:{y:{grace:'12%',grid:{color:'#eef0f3'}},x:{grid:{display:false}}}}});
+const cFaltas=new Chart($('cFaltas'),{type:'bar',data:{labels:MESES,datasets:[{label:'Total de faltas',data:[],backgroundColor:NAVY,borderRadius:3},{label:'Colaboradores com faltas',data:[],backgroundColor:'#8fd3d1',borderRadius:3}]},
+  options:{maintainAspectRatio:false,plugins:{legend:leg,labels:{fmt:n0}},scales:{y:{grace:'12%',grid:{color:'#eef0f3'}},x:{grid:{display:false}}}}});
+const hb=(id,fmt)=>new Chart($(id),{type:'bar',data:{labels:[],datasets:[{data:[],backgroundColor:NAVY,borderRadius:3}]},
+  options:{indexAxis:'y',maintainAspectRatio:false,layout:{padding:{right:70}},plugins:{legend:{display:false},labels:{fmt},avgLine:{}},scales:{x:{display:false},y:{grid:{display:false},ticks:{color:'#14213d'}}}}});
+const cIneg=hb('cIneg',n0), cPerda=hb('cPerda',brl), cApr=hb('cApr',v=>pc(v)); cApr.options.scales.x.max=1;
+
+let colRows=[];
+function render(){
+  const all=base(); const mi=MESES.indexOf($('fMes').value); const rm=all.filter(x=>x.mi===mi);
+  const el=rm.filter(x=>!x.c.inel); const pot=el.reduce((a,x)=>a+x.pot,0), fin=el.reduce((a,x)=>a+x.final,0), desc=pot-fin;
+  const integ=el.filter(x=>x.final>0&&Math.abs(x.final-x.pot)<.01).length, sem=el.filter(x=>x.final===0).length, parc=el.length-integ-sem;
+  const k=(t,v,s)=>`<div class="kpi"><h3>${t}</h3><div class="v">${v}</div><small>${s}</small></div>`;
+  $('kpis').innerHTML=k('Bônus potencial',brl(pot),`${n0(el.length)} colaboradores elegíveis`)+k('Total de descontos',brl(desc),`${pc(pot?desc/pot:0)} do valor total`)+k('Valor final do bônus',brl(fin),`${pc(pot?fin/pot:0)} do valor total`)
+    +k('Recebem integral',n0(integ),`${pc(el.length?integ/el.length:0)} dos elegíveis`)+k('Recebem parcial',n0(parc),`${pc(el.length?parc/el.length:0)} dos elegíveis`)+k('Sem bônus',n0(sem),`${pc(el.length?sem/el.length:0)} dos elegíveis`);
+  const pago=MESES.map((_,m)=>all.filter(x=>x.mi===m).reduce((a,x)=>a+x.final,0)); cPago.data.datasets[0].data=pago; cPago.options.plugins.avgLine.v=pago.reduce((a,b)=>a+b,0)/pago.length; cPago.update();
+  cFaltas.data.datasets[0].data=MESES.map((_,m)=>all.filter(x=>x.mi===m).reduce((a,x)=>a+x.faltas,0)); cFaltas.data.datasets[1].data=MESES.map((_,m)=>all.filter(x=>x.mi===m&&x.faltas>0).length); cFaltas.update();
+  const ig={}; rm.filter(x=>x.c.inel).forEach(x=>ig[x.c.inel]=(ig[x.c.inel]||0)+1); const igs=Object.entries(ig).sort((a,b)=>b[1]-a[1]);
+  cIneg.data.labels=igs.map(x=>x[0]); cIneg.data.datasets[0].data=igs.map(x=>x[1]); cIneg.update();
+  const pg={'Afastamentos e admissões':el.reduce((a,x)=>a+x.perdaAf,0)}; el.forEach(x=>{if(x.motivo)pg[x.motivo]=(pg[x.motivo]||0)+x.perdaM}); const pgs=Object.entries(pg).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+  cPerda.data.labels=pgs.map(x=>x[0]); cPerda.data.datasets[0].data=pgs.map(x=>x[1]); cPerda.update();
+  $('perdaSub').textContent=`R$ ${brl(desc)} deixaram de ser pagos no mês`;
+  const lm=new Map(); rm.forEach(x=>{const l=x.c.loja.nome;const o=lm.get(l)||{l,el:0,in:0,pot:0,fin:0};x.c.inel?o.in++:(o.el++,o.pot+=x.pot,o.fin+=x.final);lm.set(l,o)});
+  const num=t=>+t.replace(/\D/g,'');
+  const ls=[...lm.values()].sort((a,b)=>num(a.l)-num(b.l));
+  $('aprWrap').style.height=Math.max(120,ls.length*22+20)+'px';
+  cApr.data.labels=ls.map(x=>x.l); cApr.data.datasets[0].data=ls.map(x=>x.pot?x.fin/x.pot:0); cApr.options.plugins.avgLine.v=pot?fin/pot:null; cApr.resize(); cApr.update();
+  const t=ls.reduce((a,x)=>({el:a.el+x.el,in:a.in+x.in,pot:a.pot+x.pot,fin:a.fin+x.fin}),{el:0,in:0,pot:0,fin:0});
+  $('tLojas').innerHTML=`<tr class="tot"><td>Totais</td><td class="n">${n0(t.el)}</td><td class="n">${n0(t.in)}</td><td class="n">${brl(t.pot)}</td><td class="n">${brl(t.fin)}</td></tr>`+ls.map(x=>`<tr><td>${x.l}</td><td class="n">${n0(x.el)}</td><td class="n">${n0(x.in)}</td><td class="n">${brl(x.pot)}</td><td class="n">${brl(x.fin)}</td></tr>`).join('');
+  colRows=rm.slice().sort((a,b)=>num(a.c.loja.nome)-num(b.c.loja.nome)||a.c.nome.localeCompare(b.c.nome,'pt-BR'));
+  renderCol();
+}
+function renderCol(){
+  const q=$('busca').value.trim().toLowerCase();
+  const rs=q?colRows.filter(x=>(x.c.nome+' '+x.c.mat+' '+x.c.cargo).toLowerCase().includes(q)):colRows;
+  const pot=rs.reduce((a,x)=>a+x.pot,0),fin=rs.reduce((a,x)=>a+x.final,0);
+  $('cont').textContent=`${n0(rs.length)} colaboradores${rs.length>300?' · mostrando os 300 primeiros (use a busca ou os filtros)':''}`;
+  $('tCol').innerHTML=`<tr class="tot"><td colspan="4">Totais</td><td class="n">${brl(pot)}</td><td></td><td></td><td></td><td></td><td class="n">${brl(fin)}</td></tr>`+
+    rs.slice(0,300).map(x=>`<tr><td>${x.c.loja.nome}</td><td>${x.c.mat}</td><td>${x.c.nome}</td><td>${x.c.cargo}</td><td class="n">${x.c.inel?'-':brl(x.pot)}</td><td class="n">${x.afast}</td><td class="n">${x.faltas}</td><td class="n">${x.susp}</td><td class="n">${x.dias}</td><td class="n">${x.c.inel?'-':brl(x.final)}</td></tr>`).join('');
+  window._exp=rs;
+}
+$('busca').addEventListener('input',renderCol);
+$('exp').onclick=()=>{const head=['Filial','Matrícula','Nome','Cargo','Bônus potencial','Afastamentos','Faltas','Suspensões','Dias trabalhados','Valor final'];
+  const esc=v=>`"${String(v).replace(/"/g,'""')}"`;
+  const csv='﻿'+[head,...window._exp.map(x=>[x.c.loja.nome,x.c.mat,x.c.nome,x.c.cargo,brl(x.pot),x.afast,x.faltas,x.susp,x.dias,brl(x.final)])].map(r=>r.map(esc).join(';')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=`premio-assiduidade_${$('fMes').value.toLowerCase()}.csv`;a.click();URL.revokeObjectURL(a.href);};
+['fReg','fDiv'].forEach(id=>$(id).addEventListener('change',()=>{refreshOpts();render()}));
+['fMes','fFil','fCar'].forEach(id=>$(id).addEventListener('change',render));
+$('clear').onclick=()=>{['fReg','fDiv','fFil','fCar'].forEach(id=>$(id).value='');$('fMes').value='Outubro';refreshOpts();render();};
+document.querySelectorAll('button.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('button.tab').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.sheet').forEach(s=>s.classList.toggle('on',s.id===b.dataset.s));});
+$('upd').textContent='Atualizado em '+new Date().toLocaleDateString('pt-BR');
+render();
+</script>
+</body>
+</html>
