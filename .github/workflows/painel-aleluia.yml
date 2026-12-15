@@ -1,0 +1,40 @@
+# Atualiza os dados do painel do Aleluia! (paineis/aleluia/dados.json).
+# Roda depois da contagem diária de downloads do site do app (6h em Brasília).
+# Segredo necessário: SUPABASE_SERVICE_KEY (Settings → Secrets and variables → Actions).
+# Sem ele, o painel recebe só os dados públicos (downloads e catálogo).
+name: Painel Aleluia
+
+on:
+  schedule:
+    - cron: "30 9 * * *" # 6h30 no horário de Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: painel-aleluia
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Gerar dados.json
+        env:
+          SUPABASE_URL: https://xmtlcaaxwqifgndhdbui.supabase.co
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 paineis/aleluia/pipeline/gerar_dados.py
+      - name: Publicar se mudou
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add paineis/aleluia/dados.json
+          git diff --cached --quiet && exit 0
+          git commit -qm "Painel Aleluia: dados de $(TZ=America/Sao_Paulo date +%d/%m/%Y)"
+          git push -q

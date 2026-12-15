@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aleluia! · Painel de uso do app</title>
+<meta name="description" content="Painel de uso do app Aleluia!, livro de cantos da Arquidiocese de Passo Fundo: downloads, aparelhos ativos, cantos mais escolhidos por tempo litúrgico, tons, listas e equipes. Só dados agregados e anônimos.">
+<link rel="icon" href="brasao.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0b3a66;--navy-2:#134a7e;--navy-3:#1d5a92;--side:#0d3b69;
+  --teal:#96dad7;--blue:#5b8fc7;--gray:#c9d2dc;--track:#eef1f5;
+  --bg:#e9edf2;--card:#fff;--ink:#14213d;--muted:#5f6b7a;--line:#e3e7ec;
+  --up:#1e8a3c;--down:#c0262d
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 "Source Sans 3","Source Sans Pro",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+button,select{font:inherit}
+.app{display:grid;grid-template-columns:270px 1fr;gap:8px;min-height:100vh;padding:8px}
+
+/* barra lateral */
+.side{background:var(--side);border-radius:6px;color:#fff;display:flex;flex-direction:column;padding:10px;position:sticky;top:8px;height:calc(100vh - 16px);overflow:auto}
+.logo{background:#fff;border-radius:6px;height:118px;position:relative;display:flex;align-items:center;justify-content:center;gap:12px;color:var(--navy);text-decoration:none;flex-shrink:0}
+.logo svg{width:58px;height:58px}
+.logo b{font-size:26px;letter-spacing:.2px}
+.logo img{position:absolute;top:8px;right:8px;width:26px;height:26px}
+.logo small{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:11px;color:var(--muted)}
+.cap{font-size:11px;opacity:.75;margin:12px 2px 6px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:5px;font-size:13px;font-weight:600}
+.nav button:hover{background:rgba(255,255,255,.08)}
+.nav button[aria-current=true]{background:var(--navy-3)}
+.nav svg{width:16px;height:16px;flex-shrink:0;opacity:.9}
+.sep{border:0;border-top:1px solid rgba(255,255,255,.18);margin:12px 0 0}
+.flt{display:flex;flex-direction:column;gap:7px}
+.flt label{position:relative;display:block}
+.flt span{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:600;pointer-events:none}
+.flt select{appearance:none;width:100%;background:var(--navy-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23fff' fill='none' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center;border:1px solid rgba(255,255,255,.16);color:#fff;border-radius:5px;padding:8px 28px 8px 96px;font-size:12px;text-align:right;cursor:pointer}
+.flt select option{color:var(--ink);background:#fff}
+.flt select.on{border-color:var(--teal);box-shadow:inset 3px 0 0 var(--teal)}
+.clear{margin-top:auto;padding-top:12px}
+.clear button{width:100%;background:none;border:1px solid rgba(255,255,255,.16);color:#fff;opacity:.7;border-radius:5px;padding:6px;font-size:12px;cursor:pointer}
+.clear button:hover{opacity:1}
+.upd{border-top:1px solid rgba(255,255,255,.18);margin-top:12px;padding-top:10px;font-size:12px;text-align:center;opacity:.9}
+.upd a{color:#fff;opacity:.75;display:block;margin-top:6px;font-size:11.5px}
+
+/* conteúdo */
+.main{display:flex;flex-direction:column;gap:8px;min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.kpi{background:var(--card);border-radius:6px;padding:18px 24px 14px}
+.kpi h3{margin:0;font-size:16px;font-weight:600}
+.kpi .v{font-size:34px;font-weight:700;line-height:1.15;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi .s{color:var(--muted);font-size:13.5px}
+.kpi .cmp{border-top:1px solid var(--line);margin-top:12px;padding-top:8px;font-size:14.5px;color:#3b4656;display:grid;grid-template-columns:1fr auto;row-gap:4px}
+.kpi .cmp b{font-weight:600;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.d-up{color:var(--up)!important}.d-down{color:var(--down)!important}.d-flat{color:var(--muted)!important}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.card{background:var(--card);border-radius:6px;padding:12px 14px;min-width:0;display:flex;flex-direction:column}
+.card.wide{grid-column:1/-1}
+.card h2{font-size:13.5px;margin:0;font-weight:700}
+.card .sub{font-size:11.5px;color:var(--muted);margin:1px 0 6px}
+.leg{display:flex;gap:14px;justify-content:flex-end;font-size:11px;color:#3b4656;margin-bottom:4px}
+.leg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:0}
+.ch{position:relative;height:300px}
+.ch.t{height:340px}
+.empty{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--muted);font-size:13px;min-height:160px;padding:20px;background:repeating-linear-gradient(135deg,#fafbfc 0 10px,#f4f6f8 10px 20px);border-radius:5px}
+
+/* barras horizontais no padrão "por evento" */
+.hb{display:flex;flex-direction:column;gap:7px;overflow:auto;max-height:420px;padding-right:4px}
+.hb .r{font-size:10.5px;text-transform:uppercase;color:#3b4656;letter-spacing:.1px}
+.hb .r .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb .r .bw{display:flex;align-items:center;gap:6px;margin-top:2px}
+.hb .tr{flex:1;background:var(--track);border-radius:7px;height:13px;overflow:hidden}
+.hb .br{height:100%;background:var(--navy);border-radius:7px;min-width:3px}
+.hb .br.alt{background:var(--teal)}
+.hb .n{font-size:10.5px;min-width:44px;font-variant-numeric:tabular-nums;text-transform:none}
+
+/* tempos litúrgicos */
+.tempos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tp{border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.tp h4{margin:0 0 6px;font-size:12.5px;display:flex;justify-content:space-between}
+.tp h4 small{color:var(--muted);font-weight:400}
+.tp ol{margin:0;padding-left:18px;font-size:12px}
+.tp li{margin:2px 0}
+.tp li span{color:var(--muted)}
+.tp .z{color:var(--muted);font-size:12px}
+
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{position:sticky;top:0;background:#f5f7f9;font-weight:600;font-size:11.5px;color:#3b4656}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tw{max-height:380px;overflow:auto}
+
+.banner{background:#fff8e6;border:1px solid #f1d48a;color:#6b4e00;border-radius:6px;padding:10px 14px;font-size:13px}
+.sobre{background:var(--card);border-radius:6px;padding:20px 26px;font-size:14px;line-height:1.55;max-width:980px}
+.sobre h2{font-size:18px;margin:4px 0 8px}
+.sobre h3{font-size:15px;margin:18px 0 6px}
+.sobre code{background:#f1f3f6;border-radius:4px;padding:1px 5px;font-size:12.5px}
+.flow{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap;margin:10px 0}
+.flow div{flex:1;min-width:150px;border:1px solid var(--line);border-left:4px solid var(--navy);border-radius:5px;padding:8px 10px;font-size:12.5px}
+.flow div b{display:block;font-size:13px}
+.burger{display:none}
+
+@media (max-width:1200px){.kpis{grid-template-columns:repeat(2,1fr)}.tempos{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .side{position:static;height:auto}
+  .grid{grid-template-columns:1fr}
+  .logo{height:84px}
+}
+@media (max-width:520px){.kpis{grid-template-columns:1fr}.tempos{grid-template-columns:1fr}.kpi .v{font-size:28px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <a class="logo" href="../../index.html#projetos" title="Voltar ao portfólio">
+      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="6" y="8" width="38" height="48" rx="3"/><path d="M14 20h22M14 28h22M14 36h12"/>
+        <path d="M48 46V24l10-3v19"/><circle cx="44" cy="47" r="4.5"/><circle cx="54" cy="41" r="4.5"/>
+      </svg>
+      <b>Aleluia!</b>
+      <img src="brasao.png" alt="">
+      <small>Painel de uso do app</small>
+    </a>
+    <div class="cap">Pastas</div>
+    <nav class="nav" id="nav"></nav>
+    <hr class="sep">
+    <div class="cap">Filtros</div>
+    <div class="flt">
+      <label><span>Período</span><select id="fPer">
+        <option value="7">Últimos 7 dias</option><option value="30" selected>Últimos 30 dias</option>
+        <option value="90">Últimos 90 dias</option><option value="0">Todo o histórico</option></select></label>
+      <label><span>Plataforma</span><select id="fPlat">
+        <option value="">Todas</option><option value="android">Android</option>
+        <option value="windows">Windows</option><option value="web">Versão online</option></select></label>
+      <label><span>Tempo litúrgico</span><select id="fTempo"><option value="">Todos</option></select></label>
+      <label><span>Versões de teste</span><select id="fTeste">
+        <option value="0">Fora</option><option value="1">Incluídas</option></select></label>
+    </div>
+    <div class="clear"><button id="limpar">✕ Limpar filtros</button></div>
+    <div class="upd">🕘 Última atualização <b id="upd">–</b>
+      <a href="../../index.html#projetos">← voltar ao portfólio</a></div>
+  </aside>
+  <main class="main" id="main"></main>
+</div>
+
+<script src="../../assets/vendor/chart.umd.min.js"></script>
+<script>
+"use strict";
+/* ====================================================== utilidades */
+const $ = s => document.querySelector(s);
+const nf = new Intl.NumberFormat("pt-BR");
+const nf1 = new Intl.NumberFormat("pt-BR", {minimumFractionDigits: 1, maximumFractionDigits: 1});
+const pf = new Intl.NumberFormat("pt-BR", {style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1});
+const C = {navy: "#0b3a66", teal: "#96dad7", blue: "#5b8fc7", gray: "#c9d2dc", ink: "#14213d", muted: "#5f6b7a"};
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const iso = d => d.toISOString().slice(0, 10);
+const dt = s => new Date(s + "T12:00:00Z");
+const addD = (s, n) => iso(new Date(dt(s).getTime() + n * 864e5));
+const fmtD = s => s.slice(8, 10) + "/" + s.slice(5, 7);
+const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+const fmtM = s => MESES[+s.slice(5, 7) - 1] + "/" + s.slice(2, 4);
+const sum = (a, f = x => x) => a.reduce((t, x) => t + (+f(x) || 0), 0);
+const group = (a, k) => a.reduce((m, x) => { const key = typeof k === "function" ? k(x) : x[k]; (m[key] ||= []).push(x); return m; }, {});
+
+/* ====================================================== tempo litúrgico
+   A lista é atribuída à missa do domingo seguinte (ou do próprio dia, se domingo). */
+const TEMPOS = {advento: "Advento", natal: "Natal", comum: "Tempo Comum", quaresma: "Quaresma",
+  semana_santa: "Semana Santa", pascoa: "Páscoa", pentecostes: "Pentecostes"};
+const NOME_TEMPO = t => ({...TEMPOS, solenidades: "Solenidades"})[t] || t;
+const ORDEM_TEMPOS = ["advento", "natal", "quaresma", "semana_santa", "pascoa", "pentecostes", "comum"];
+function pascoa(y) {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4,
+    f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30,
+    i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451),
+    n = h + l - 7 * m + 114;
+  return iso(new Date(Date.UTC(y, Math.floor(n / 31) - 1, n % 31 + 1, 12)));
+}
+const _tempoCache = {};
+function tempo(dia) {
+  if (_tempoCache[dia]) return _tempoCache[dia];
+  const d0 = dt(dia), dom = addD(dia, (7 - d0.getUTCDay()) % 7), y = +dom.slice(0, 4);
+  const natal = `${y}-12-25`, wn = dt(natal).getUTCDay();
+  const advento = addD(natal, -((wn || 7) + 21));
+  const jan6 = `${y}-01-06`, w6 = dt(jan6).getUTCDay(), batismo = addD(jan6, (7 - w6) % 7 || 7);
+  const p = pascoa(y);
+  let t;
+  if (dom >= natal) t = "natal";
+  else if (dom >= advento) t = "advento";
+  else if (dom <= batismo) t = "natal";
+  else if (dom < addD(p, -46)) t = "comum";
+  else if (dom < addD(p, -7)) t = "quaresma";
+  else if (dom < p) t = "semana_santa";
+  else if (dom < addD(p, 49)) t = "pascoa";
+  else if (dom === addD(p, 49)) t = "pentecostes";
+  else t = "comum";
+  return (_tempoCache[dia] = t);
+}
+
+/* ====================================================== tons */
+const NOTAS = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
+const IDX = {C: 0, "B#": 0, "C#": 1, Db: 1, D: 2, "D#": 3, Eb: 3, E: 4, Fb: 4, F: 5, "E#": 5, "F#": 6, Gb: 6, G: 7, "G#": 8, Ab: 8, A: 9, "A#": 10, Bb: 10, B: 11, Cb: 11};
+function transpor(tom, semi) {
+  const m = /^([A-G][#b]?)(.*)$/.exec(tom || "");
+  if (!m || IDX[m[1]] === undefined) return null;
+  return NOTAS[((IDX[m[1]] + semi) % 12 + 12) % 12] + m[2];
+}
+
+/* ====================================================== estado */
+let D = null, SB = null, CANTO = {}, HOJE = null;
+const F = {per: 30, plat: "", tempo: "", teste: 0, pasta: "geral"};
+const charts = [];
+
+const PASTAS = [
+  ["geral", "Visão Geral", '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'],
+  ["adocao", "Downloads e Versões", '<path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/>'],
+  ["cantos", "Cantos", '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>'],
+  ["tons", "Tons", '<path d="M4 18h4V8H4zM10 18h4V4h-4zM16 18h4v-7h-4z"/>'],
+  ["listas", "Listas e Equipes", '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>'],
+  ["lacunas", "Lacunas do Livro", '<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>'],
+  ["site", "Site", '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'],
+  ["qualidade", "Problemas Relatados", '<path d="M12 3l10 18H2zM12 10v5M12 18h.01"/>'],
+  ["sobre", "Sobre o Painel", '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/>'],
+];
+
+/* períodos: atual = (HOJE-N, HOJE]; anterior = (HOJE-2N, HOJE-N] */
+function faixa(prev) {
+  if (!F.per) return prev ? null : ["0000-00-00", "9999-99-99"];
+  const fim = prev ? addD(HOJE, -F.per) : HOJE;
+  return [addD(fim, -F.per + 1), fim];
+}
+const dentro = (dia, r) => r && dia >= r[0] && dia <= r[1];
+const perTxt = () => F.per ? `últimos ${F.per} dias` : "todo o histórico";
+const antTxt = () => F.per ? `${F.per} dias anteriores` : "";
+const platOk = p => !F.plat || p === F.plat;
+const tempoOk = dia => !F.tempo || tempo(dia) === F.tempo;
+
+/* ====================================================== componentes */
+function kpi(titulo, atual, anterior, opt = {}) {
+  const fmt = opt.fmt || (v => nf.format(v));
+  const v = atual == null ? "–" : fmt(atual);
+  let cmp = "";
+  if (opt.semComparacao) {
+    cmp = `<span>${esc(opt.linha1 || "")}</span><b>${esc(opt.valor1 ?? "")}</b><span>${esc(opt.linha2 || "")}</span><b>${esc(opt.valor2 ?? "")}</b>`;
+  } else if (F.per && anterior != null && atual != null) {
+    let txt, delta;
+    if (opt.abs) { delta = atual - anterior; txt = opt.abs(delta); }
+    else if (opt.pp) { delta = (atual - anterior) * 100; txt = (delta >= 0 ? "+" : "") + nf1.format(delta) + " p.p."; }
+    else if (anterior === 0) { delta = atual; txt = atual ? "novo" : "0"; }
+    else { delta = atual / anterior - 1; txt = (delta >= 0 ? "+" : "") + nf1.format(delta * 100) + "%"; }
+    const bom = opt.menorMelhor ? delta < 0 : delta > 0;
+    const cls = Math.abs(delta) < 1e-9 || opt.neutro ? "d-flat" : bom ? "d-up" : "d-down";
+    const seta = Math.abs(delta) < 1e-9 ? "■" : delta > 0 ? "▲" : "▼";
+    cmp = `<span>${antTxt()}</span><b>${fmt(anterior)}</b><span>vs ${antTxt()}</span><b class="${cls}">${seta} ${txt}</b>`;
+  } else {
+    cmp = `<span>${F.per ? antTxt() : "comparação"}</span><b>–</b><span>${F.per ? "sem dado anterior" : "escolha um período"}</span><b class="d-flat">–</b>`;
+  }
+  return `<div class="kpi"><h3>${esc(titulo)}</h3><div class="v">${v}</div><div class="s">${esc(opt.sub || perTxt())}</div><div class="cmp">${cmp}</div></div>`;
+}
+function card(id, titulo, sub, opt = {}) {
+  const leg = (opt.leg || []).map(([c, t]) => `<span><i style="background:${c}"></i>${esc(t)}</span>`).join("");
+  return `<section class="card ${opt.wide ? "wide" : ""}"><h2>${esc(titulo)}</h2><div class="sub">${esc(sub)}</div>${leg ? `<div class="leg">${leg}</div>` : ""}<div id="${id}" style="display:flex;flex-direction:column;flex:1"></div></section>`;
+}
+function vazio(id, msg) { $("#" + id).innerHTML = `<div class="empty">${esc(msg)}</div>`; }
+const SEM_SB = "Aguardando a ligação com o Supabase. Os dados aparecem na próxima atualização diária.";
+const perEm = () => F.per ? `nos últimos ${F.per} dias` : "no histórico";
+const semDados = () => `Sem dados ${perEm()}${F.plat ? " nesta plataforma" : ""}${F.tempo ? " neste tempo litúrgico" : ""}.`;
+
+function barrasH(id, linhas, opt = {}) {
+  linhas = linhas.filter(l => l.v > 0);
+  if (!linhas.length) return vazio(id, opt.vazio || semDados());
+  const max = Math.max(...linhas.map(l => l.v));
+  const fmt = opt.fmt || (v => nf.format(v));
+  $("#" + id).innerHTML = `<div class="hb">${linhas.map(l => `<div class="r"><div class="t" title="${esc(l.t)}">${esc(l.t)}</div><div class="bw"><div class="tr"><div class="br ${l.alt ? "alt" : ""}" style="width:${(l.v / max * 100).toFixed(2)}%"></div></div><span class="n">${fmt(l.v)}${l.x ? " · " + esc(l.x) : ""}</span></div></div>`).join("")}</div>`;
+}
+
+/* rótulos de valor sobre as barras, como no Qlik */
+const rotulos = {
+  id: "rotulos",
+  afterDatasetsDraw(ch, _a, o) {
+    if (o === false || ch.config.type !== "bar") return;
+    const {ctx} = ch, horiz = ch.options.indexAxis === "y", emPilha = ch.options.scales?.x?.stacked;
+    ctx.save(); ctx.font = "600 10px 'Source Sans 3',system-ui,sans-serif"; ctx.fillStyle = "#3b4656";
+    ch.data.datasets.forEach((ds, i) => {
+      const meta = ch.getDatasetMeta(i); if (meta.hidden) return;
+      if (emPilha && i !== ch.data.datasets.length - 1) return;
+      meta.data.forEach((b, j) => {
+        let v = ds.data[j];
+        if (emPilha) v = sum(ch.data.datasets.filter((_, k) => !ch.getDatasetMeta(k).hidden), d => d.data[j]);
+        if (!v) return;
+        const t = ch.options.plugins.rotulos?.fmt ? ch.options.plugins.rotulos.fmt(v) : nf.format(v);
+        if (horiz) { ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText(t, b.x + 4, b.y); }
+        else { ctx.textAlign = "center"; ctx.textBaseline = "bottom"; ctx.fillText(t, b.x, b.y - 3); }
+      });
+    });
+    ctx.restore();
+  }
+};
+Chart.register(rotulos);
+Chart.defaults.font.family = "'Source Sans 3','Source Sans Pro',system-ui,sans-serif";
+Chart.defaults.color = "#3b4656";
+
+function grafico(id, cfg) {
+  const box = $("#" + id);
+  box.innerHTML = `<div class="ch ${cfg.alto ? "t" : ""}"><canvas></canvas></div>`;
+  const tipo = cfg.type || "bar";
+  const ch = new Chart(box.querySelector("canvas"), {
+    type: tipo,
+    data: {labels: cfg.labels, datasets: cfg.datasets.map(d => ({
+      borderRadius: tipo === "bar" ? 4 : 0, maxBarThickness: 46, categoryPercentage: .75, barPercentage: .9,
+      pointRadius: tipo === "line" ? 2.5 : 0, borderWidth: tipo === "line" ? 2.5 : 0, tension: .25, ...d}))},
+    options: {
+      responsive: true, maintainAspectRatio: false, indexAxis: cfg.horizontal ? "y" : "x",
+      layout: {padding: {top: 18, right: cfg.horizontal ? 36 : 4}},
+      interaction: {mode: "index", intersect: false},
+      plugins: {legend: {display: false}, rotulos: cfg.rotulos === false ? false : {fmt: cfg.fmt},
+        tooltip: {callbacks: {label: c => ` ${c.dataset.label}: ${(cfg.fmt || nf.format)(c.parsed[cfg.horizontal ? "x" : "y"])}`}}},
+      scales: {
+        x: {stacked: !!cfg.stacked, grid: {display: !!cfg.horizontal, color: "#f0f2f5"}, border: {color: "#cfd6de"},
+            ticks: {font: {size: 10.5}, maxRotation: 0, autoSkipPadding: 8, display: !cfg.horizontal || cfg.eixoValor}},
+        y: {stacked: !!cfg.stacked, display: !!cfg.horizontal || !!cfg.eixoValor, beginAtZero: true, grid: {display: !cfg.horizontal, color: "#f0f2f5"},
+            border: {display: false}, ticks: {font: {size: 10.5}, ...(cfg.yTicks || {})}, ...(cfg.y || {})}
+      }
+    }
+  });
+  charts.push(ch);
+}
+
+/* agrupa dias em dias, semanas ou meses conforme o período */
+function balde() {
+  if (F.per && F.per <= 30) return {k: d => d, rot: fmtD, nome: "dia"};
+  if (F.per === 90) return {k: d => { const w = dt(d).getUTCDay(); return addD(d, -((w + 6) % 7)); }, rot: d => "sem " + fmtD(d), nome: "semana"};
+  return {k: d => d.slice(0, 7) + "-01", rot: fmtM, nome: "mês"};
+}
+function eixo(r, b) {  // todos os baldes do período, inclusive vazios
+  if (!F.per) return null;
+  const out = []; for (let d = r[0]; d <= r[1]; d = addD(d, 1)) { const k = b.k(d); if (out[out.length - 1] !== k) out.push(k); }
+  return [...new Set(out)];
+}
+function serie(linhas, campoDia, valor, r, b, chaves) {
+  const m = {};
+  linhas.forEach(l => { if (!dentro(l[campoDia], r)) return; const k = b.k(l[campoDia]); m[k] = (m[k] || 0) + valor(l); });
+  const ks = chaves || Object.keys(m).sort();
+  return {ks, v: ks.map(k => m[k] || 0)};
+}
+
+/* ====================================================== recortes dos dados */
+const R = {
+  downloads(r) { return D.downloads.diario.filter(l => l.dia !== "antes" && dentro(l.dia, r) && (F.teste || !l.teste) && platOk(l.plataforma)); },
+  downloadsTotal() {
+    return sum(D.downloads.versoes.filter(v => F.teste || !v.teste), v => (!F.plat || F.plat === "android" ? v.android : 0) + (!F.plat || F.plat === "windows" ? v.windows : 0));
+  },
+  ativos(prev) {
+    if (!SB) return null;
+    const j = F.per || 3650, p = prev ? "anterior" : "atual";
+    if (prev && !F.per) return null;
+    return sum(SB.uso_janela.filter(x => x.janela === j && x.periodo === p && platOk(x.plataforma)), x => x.aparelhos);
+  },
+  eventos(ev, r) { return SB ? SB.uso_evento.filter(e => e.evento === ev && dentro(e.dia, r) && platOk(e.plataforma)) : []; },
+  itens(r) { return SB ? SB.itens.filter(i => dentro(i.dia, r) && tempoOk(i.dia)) : []; },
+  listas(r) { return SB ? SB.listas.filter(l => dentro(l.dia, r) && tempoOk(l.dia)) : []; },
+};
+const nomeCanto = id => { const c = CANTO[id]; return c ? `${c.num} · ${c.titulo}` : `Canto ${id}`; };
+const nomeAlvo = a => a === "s:adicionado" ? "Cantos adicionados pela pessoa" : a.startsWith("s:") ? nomeCanto(+a.slice(2)) : a.startsWith("t:") ? (D.textos[a.slice(2)] || a.slice(2)) : a;
+
+/* ====================================================== pastas */
+const P = {};
+
+P.geral = () => {
+  const r = faixa(), ra = faixa(true);
+  const dl = sum(R.downloads(r), x => x.n), dla = ra ? sum(R.downloads(ra), x => x.n) : null;
+  const ct = SB ? sum(SB.contas_dia.filter(x => dentro(x.dia, r)), x => x.n) : null;
+  const cta = SB && ra ? sum(SB.contas_dia.filter(x => dentro(x.dia, ra)), x => x.n) : null;
+  const ls = SB ? R.listas(r).length : null, lsa = SB && ra ? R.listas(ra).length : null;
+  html(`<div class="kpis">
+    ${kpi("Aparelhos ativos", R.ativos(), R.ativos(true), {sub: `abriram o app · ${perTxt()}`})}
+    ${kpi("Downloads", R.downloadsTotal(), null, {semComparacao: true, sub: "cliques no instalador, desde a 1ª versão", linha1: F.per ? perTxt() : "no histórico diário", valor1: nf.format(dl), linha2: F.per ? antTxt() : "", valor2: F.per && dla != null ? nf.format(dla) : ""})}
+    ${kpi("Contas Google novas", ct, cta, {sub: SB ? `${nf.format(SB.contas.total)} no total · ${perTxt()}` : perTxt()})}
+    ${kpi("Listas de missa criadas", ls, lsa, {sub: `por quem tem conta · ${perTxt()}`})}
+  </div>
+  <div class="grid">
+    ${card("gAtivos", "Aparelhos ativos", "Aparelhos distintos que abriram o app, por plataforma", {wide: true, leg: [[C.navy, "Android"], [C.teal, "Windows"], [C.blue, "Versão online"]]})}
+    ${card("gVersoes", "Versões em uso", "Última versão de cada aparelho ativo nos últimos 7 dias")}
+    ${card("gFormas", "Como as pessoas leem os cantos", "Trocas de forma de ver no período")}
+  </div>`);
+  if (!SB) { ["gAtivos", "gVersoes", "gFormas"].forEach(i => vazio(i, SEM_SB)); return; }
+  const b = balde(), tab = F.per <= 30 && F.per ? SB.uso_dia : F.per === 90 ? SB.uso_semana : SB.uso_mes;
+  const campo = F.per && F.per <= 30 ? "dia" : F.per === 90 ? "semana" : "mes";
+  const linhas = tab.filter(x => (campo === "dia" ? dentro(x.dia, r) : x[campo] >= b.k(r[0]) && x[campo] <= r[1]));
+  const ks = eixo(r, b) || [...new Set(linhas.map(x => x[campo]))].sort();
+  const ser = p => ks.map(k => sum(linhas.filter(x => x[campo] === k && x.plataforma === p), x => x.aparelhos));
+  if (!linhas.length) vazio("gAtivos", semDados());
+  else grafico("gAtivos", {labels: ks.map(b.rot), stacked: true, datasets: [
+    {label: "Android", data: ser("android"), backgroundColor: C.navy, hidden: !platOk("android")},
+    {label: "Windows", data: ser("windows"), backgroundColor: C.teal, hidden: !platOk("windows")},
+    {label: "Versão online", data: ser("web"), backgroundColor: C.blue, hidden: !platOk("web")}]});
+  const vs = group(SB.uso_versao.filter(x => platOk(x.plataforma)), "versao");
+  barrasH("gVersoes", Object.entries(vs).map(([v, a]) => ({t: "Versão " + v, v: sum(a, x => x.aparelhos)}))
+    .sort((a, b) => b.t.localeCompare(a.t, "pt", {numeric: true})), {fmt: v => nf.format(v) + " aparelhos"});
+  const NOMES = {partitura: "Partitura", partituraCifras: "Partitura com cifras", cifra: "Cifra", letra: "Só a letra"};
+  const fm = group(R.eventos("forma", r), "alvo");
+  barrasH("gFormas", Object.entries(fm).map(([a, l]) => ({t: NOMES[a] || a, v: sum(l, x => x.qtd)})).sort((a, b) => b.v - a.v));
+};
+
+P.adocao = () => {
+  const r = faixa(), ra = faixa(true);
+  const d = R.downloads(r), da = ra ? R.downloads(ra) : null;
+  const tot = R.downloadsTotal();
+  const vers = D.downloads.versoes.filter(v => F.teste || !v.teste);
+  const and = sum(vers, v => v.android), win = sum(vers, v => v.windows);
+  const atual = vers.filter(v => !v.teste).sort((a, b) => b.versao.localeCompare(a.versao, "pt", {numeric: true}))[0];
+  html(`<div class="kpis">
+    ${kpi("Downloads no período", sum(d, x => x.n), da ? sum(da, x => x.n) : null, {sub: `cliques no instalador · ${perTxt()}`})}
+    ${kpi("Downloads no total", tot, null, {semComparacao: true, sub: F.teste ? "com as versões de teste" : "só versões publicadas", linha1: "Android", valor1: nf.format(and), linha2: "Windows", valor2: nf.format(win)})}
+    ${kpi("Participação do Android", and + win ? and / (and + win) : null, null, {fmt: pf.format, semComparacao: true, sub: "dos downloads no total", linha1: "Windows", valor1: and + win ? pf.format(win / (and + win)) : "–", linha2: "", valor2: ""})}
+    ${kpi("Versão atual", null, null, {fmt: x => x, semComparacao: true, sub: atual ? atual.versao + (atual.publicada ? " · publicada em " + fmtD(atual.publicada) + "/" + atual.publicada.slice(0, 4) : "") : "–", linha1: "downloads dela", valor1: atual ? nf.format(atual.android + atual.windows) : "–", linha2: "aparelhos nela (7 dias)", valor2: SB && atual ? nf.format(sum(SB.uso_versao.filter(x => "v" + x.versao === atual.versao && platOk(x.plataforma)), x => x.aparelhos)) : "–"})}
+  </div>
+  <div class="grid">
+    ${card("gDlDia", "Downloads por " + balde().nome, "Android e Windows. O histórico diário começa em 15/12/2026; o que veio antes conta só no total", {wide: true, leg: [[C.navy, "Android"], [C.teal, "Windows"]]})}
+    ${card("gDlVer", "Downloads por versão", F.teste ? "Inclui as versões de teste (1.0.1 a 1.0.9 do repositório antigo)" : "Só versões publicadas no site", {leg: [[C.navy, "Android"], [C.teal, "Windows"]]})}
+    ${card("gRitmo", "Ritmo de atualização", "% dos downloads de cada versão, por dias desde a publicação")}
+  </div>`);
+  $(".kpis .kpi:nth-child(4) .v").textContent = atual ? atual.versao.replace(/^v/, "") : "–";
+  const b = balde(), ks = eixo(r, b);
+  const sa = serie(d.filter(x => x.plataforma === "android"), "dia", x => x.n, r, b, ks);
+  const sw = serie(d.filter(x => x.plataforma === "windows"), "dia", x => x.n, r, b, ks || sa.ks);
+  if (!d.length) vazio("gDlDia", semDados() + " A contagem diária roda todo dia às 6h.");
+  else grafico("gDlDia", {labels: (ks || sa.ks).map(b.rot), stacked: true, datasets: [
+    {label: "Android", data: sa.v, backgroundColor: C.navy}, {label: "Windows", data: sw.v, backgroundColor: C.teal}]});
+  const vv = [...vers].sort((a, b) => a.versao.localeCompare(b.versao, "pt", {numeric: true}));
+  if (!vv.length) vazio("gDlVer", "Sem versões.");
+  else grafico("gDlVer", {labels: vv.map(v => v.versao.replace(/^v/, "") + (v.teste ? "*" : "")), datasets: [
+    {label: "Android", data: vv.map(v => platOk("android") ? v.android : 0), backgroundColor: C.navy},
+    {label: "Windows", data: vv.map(v => platOk("windows") ? v.windows : 0), backgroundColor: C.teal}]});
+  // ritmo: acumulado por dia desde a publicação, a partir do histórico diário
+  const pub = vers.filter(v => v.publicada && !v.teste);
+  const ds = pub.map((v, i) => {
+    const l = D.downloads.diario.filter(x => x.versao === v.versao && !x.teste && platOk(x.plataforma) && x.dia !== "antes");
+    const total = (platOk("android") ? v.android : 0) + (platOk("windows") ? v.windows : 0);
+    if (!l.length || !total) return null;
+    const hist = sum(l, x => x.n), ant = Math.max(0, total - hist);  // o que veio antes do histórico
+    const den = Math.max(total, hist), pts = {}; let ac = ant;
+    [...new Set(l.map(x => x.dia))].sort().forEach(dia => { ac += sum(l.filter(x => x.dia === dia), x => x.n); pts[Math.round((dt(dia) - dt(v.publicada)) / 864e5)] = ac / den; });
+    return {label: v.versao, data: Object.entries(pts).map(([x, y]) => ({x: +x, y})), borderColor: [C.navy, C.teal, C.blue, "#8aa1b8"][i % 4], backgroundColor: "transparent"};
+  }).filter(Boolean);
+  if (!ds.length || ds.every(s => s.data.length < 2)) vazio("gRitmo", "Precisa de alguns dias de histórico. Mostra em quantos dias depois do aviso de nova versão as pessoas atualizam.");
+  else { grafico("gRitmo", {type: "line", datasets: ds, rotulos: false, eixoValor: true, fmt: pf.format, yTicks: {callback: v => pf.format(v)}, y: {min: 0, max: 1}});
+    const ch = charts[charts.length - 1]; ch.options.scales.x = {type: "linear", title: {display: true, text: "dias desde a publicação"}, grid: {display: false}}; ch.options.plugins.legend = {display: true, position: "top", align: "end", labels: {boxWidth: 7, boxHeight: 7, usePointStyle: true, pointStyle: "circle", font: {size: 11}}}; ch.update(); }
+};
+
+function contagemCantos(r) {
+  const m = {};
+  R.itens(r).filter(i => i.tipo === "song").forEach(i => { m[i.song] = (m[i.song] || 0) + i.n; });
+  return m;
+}
+P.cantos = () => {
+  const r = faixa(), ra = faixa(true);
+  const usados = contagemCantos(r), usadosA = ra ? contagemCantos(ra) : null;
+  const ab = R.eventos("canto_aberto", r), aba = ra ? R.eventos("canto_aberto", ra) : null;
+  const nUs = Object.keys(usados).length;
+  html(`<div class="kpis">
+    ${kpi("Cantos escolhidos nas listas", SB ? sum(Object.values(usados)) : null, usadosA ? sum(Object.values(usadosA)) : null, {sub: `vezes que um canto entrou numa lista · ${perTxt()}`})}
+    ${kpi("Cantos diferentes nas listas", SB ? nUs : null, usadosA ? Object.keys(usadosA).length : null, {sub: SB ? `${pf.format(nUs / D.cantos.length)} dos ${nf.format(D.cantos.length)} do livro` : perTxt()})}
+    ${kpi("Cantos abertos no app", SB ? sum(ab, x => x.qtd) : null, aba ? sum(aba, x => x.qtd) : null, {sub: `inclui quem usa sem conta · ${perTxt()}`})}
+    ${kpi("Vídeo-aulas abertas", SB ? sum(R.eventos("video", r), x => x.qtd) : null, SB && ra ? sum(R.eventos("video", ra), x => x.qtd) : null, {sub: `${nf.format(D.cantos.filter(c => c.video).length)} cantos têm vídeo · ${perTxt()}`})}
+  </div>
+  <div class="grid">
+    ${card("gTempos", "Os mais escolhidos por tempo litúrgico", "Top 5 de cada tempo nas listas. A lista conta para a missa do domingo seguinte à criação" + (F.per ? "" : ""), {wide: true})}
+    ${card("gTopLista", "Mais escolhidos nas listas", "Vezes em listas de missa · " + perTxt())}
+    ${card("gTopAberto", "Mais abertos no app", "Vezes em que o canto apareceu na tela · " + perTxt())}
+  </div>`);
+  if (!SB) { ["gTempos", "gTopLista", "gTopAberto"].forEach(i => vazio(i, SEM_SB)); return; }
+  // por tempo litúrgico (ignora o filtro de tempo para mostrar todos lado a lado)
+  const porTempo = {};
+  SB.itens.filter(i => i.tipo === "song" && dentro(i.dia, r)).forEach(i => { const t = tempo(i.dia); (porTempo[t] ||= {})[i.song] = (porTempo[t][i.song] || 0) + i.n; });
+  const tempos = ORDEM_TEMPOS.filter(t => !F.tempo || t === F.tempo);
+  $("#gTempos").innerHTML = `<div class="tempos">${tempos.map(t => {
+    const top = Object.entries(porTempo[t] || {}).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const listas = SB.listas.filter(l => dentro(l.dia, r) && tempo(l.dia) === t).length;
+    return `<div class="tp"><h4>${TEMPOS[t]} <small>${nf.format(listas)} lista${listas === 1 ? "" : "s"}</small></h4>${top.length ? `<ol>${top.map(([id, n]) => `<li>${esc(nomeCanto(+id))} <span>· ${nf.format(n)}</span></li>`).join("")}</ol>` : `<div class="z">Nenhuma lista ainda.</div>`}</div>`;
+  }).join("")}</div>`;
+  barrasH("gTopLista", Object.entries(usados).map(([id, n]) => ({t: nomeCanto(+id), v: n})).sort((a, b) => b.v - a.v).slice(0, 15));
+  const ma = {}; ab.forEach(e => { ma[e.alvo] = (ma[e.alvo] || 0) + e.qtd; });
+  barrasH("gTopAberto", Object.entries(ma).map(([a, n]) => ({t: nomeAlvo(a), v: n, alt: !a.startsWith("s:")})).sort((a, b) => b.v - a.v).slice(0, 15));
+};
+
+P.tons = () => {
+  const r = faixa(), ra = faixa(true);
+  const its = R.itens(r).filter(i => i.tipo === "song"), itsA = ra ? R.itens(ra).filter(i => i.tipo === "song") : null;
+  const tot = sum(its, i => i.n), alt = sum(its.filter(i => i.semi), i => i.n);
+  const totA = itsA ? sum(itsA, i => i.n) : 0, altA = itsA ? sum(itsA.filter(i => i.semi), i => i.n) : 0;
+  const med = tot ? sum(its, i => i.semi * i.n) / tot : null, medA = totA ? sum(itsA, i => i.semi * i.n) / totA : null;
+  const desc = sum(its.filter(i => i.semi < 0), i => i.n), sub = sum(its.filter(i => i.semi > 0), i => i.n);
+  const trocas = R.eventos("tom", r), trocasA = ra ? R.eventos("tom", ra) : null;
+  const semi = v => (v > 0 ? "+" : "") + nf1.format(v) + " st";
+  html(`<div class="kpis">
+    ${kpi("Cantos com o tom mudado", SB && tot ? alt / tot : null, totA ? altA / totA : null, {fmt: pf.format, pp: true, sub: `dos cantos nas listas · ${perTxt()}`})}
+    ${kpi("Mudança média de tom", SB && tot ? med : null, medA, {fmt: semi, abs: v => (v > 0 ? "+" : "") + nf1.format(v) + " st", neutro: true, sub: "semitons em relação ao livro; negativo = mais baixo"})}
+    ${kpi("Abaixados × subidos", SB && alt ? desc / alt : null, null, {fmt: pf.format, semComparacao: true, sub: "das mudanças foram para baixo", linha1: "abaixados", valor1: nf.format(desc), linha2: "subidos", valor2: nf.format(sub)})}
+    ${kpi("Trocas de tom no app", SB ? sum(trocas, x => x.qtd) : null, trocasA ? sum(trocasA, x => x.qtd) : null, {sub: `inclui quem usa sem conta · ${perTxt()}`})}
+  </div>
+  <div class="grid">
+    ${card("gSemi", "Quanto o tom é mudado", "Cantos nas listas por diferença em semitons do tom do livro", {leg: [[C.navy, "mais baixo"], [C.gray, "tom do livro"], [C.teal, "mais alto"]]})}
+    ${card("gTons", "Tom do livro × tom cantado", "Cantos nas listas pela nota do tom (maior e menor juntos)", {leg: [[C.gray, "tom do livro"], [C.navy, "tom usado"]]})}
+    ${card("gTabTons", "Cantos mais transpostos", "Cantos em 3 listas ou mais, ordenados pela mudança média", {wide: true})}
+  </div>`);
+  if (!SB) { ["gSemi", "gTons", "gTabTons"].forEach(i => vazio(i, SEM_SB)); return; }
+  if (!tot) { ["gSemi", "gTons", "gTabTons"].forEach(i => vazio(i, semDados())); return; }
+  const norm = v => { const n = ((v % 12) + 12) % 12; return n > 6 ? n - 12 : n; };
+  const xs = []; for (let s = -5; s <= 6; s++) xs.push(s);
+  grafico("gSemi", {labels: xs.map(s => (s > 0 ? "+" : "") + s), datasets: [{label: "Cantos", data: xs.map(s => sum(its.filter(i => norm(i.semi) === s), i => i.n)),
+    backgroundColor: xs.map(s => s < 0 ? C.navy : s > 0 ? C.teal : C.gray)}]});
+  const fund = t => t ? t.replace(/m$/, "") : null;  // maior e menor juntos, pela fundamental
+  const livro = {}, usado = {};
+  its.forEach(i => { const c = CANTO[i.song]; if (!c || !c.tom) return; const a = fund(c.tom), b2 = fund(transpor(c.tom, i.semi)); if (!b2) return; livro[a] = (livro[a] || 0) + i.n; usado[b2] = (usado[b2] || 0) + i.n; });
+  const ks = NOTAS.filter(k => livro[k] || usado[k]);
+  grafico("gTons", {labels: ks, datasets: [{label: "Tom do livro", data: ks.map(k => livro[k] || 0), backgroundColor: C.gray}, {label: "Tom usado", data: ks.map(k => usado[k] || 0), backgroundColor: C.navy}]});
+  const pc = group(its, "song");
+  const rows = Object.entries(pc).map(([id, l]) => {
+    const n = sum(l, x => x.n), m = sum(l, x => x.semi * x.n) / n;
+    const porTom = {}; l.forEach(x => { const t = transpor(CANTO[id]?.tom, x.semi) || "?"; porTom[t] = (porTom[t] || 0) + x.n; });
+    const moda = Object.entries(porTom).sort((a, b) => b[1] - a[1])[0][0];
+    return {id, n, m, moda};
+  }).filter(x => x.n >= 3 && x.m !== 0).sort((a, b) => a.m - b.m).slice(0, 40);
+  if (!rows.length) return vazio("gTabTons", "Nenhum canto em 3 listas ou mais com o tom mudado no período.");
+  $("#gTabTons").innerHTML = `<div class="tw"><table><thead><tr><th>Canto</th><th>Tempo do livro</th><th>Tom do livro</th><th>Tom mais usado</th><th class="n">Listas</th><th class="n">Mudança média</th></tr></thead><tbody>${rows.map(x => { const c = CANTO[x.id] || {}; return `<tr><td>${esc(nomeCanto(+x.id))}</td><td>${esc((c.tempos || []).map(NOME_TEMPO).join(", ") || "–")}</td><td>${esc(c.tom || "–")}</td><td>${esc(x.moda)}</td><td class="n">${nf.format(x.n)}</td><td class="n ${x.m < 0 ? "" : ""}">${semi(x.m)}</td></tr>`; }).join("")}</tbody></table></div>`;
+};
+
+P.listas = () => {
+  const r = faixa(), ra = faixa(true);
+  const ls = R.listas(r), lsa = ra ? R.listas(ra) : null;
+  const tam = ls.length ? sum(ls, l => l.itens) / ls.length : null, tamA = lsa && lsa.length ? sum(lsa, l => l.itens) / lsa.length : null;
+  const eq = SB ? SB.equipes : [];
+  const eqP = eq.filter(e => dentro(e.dia, r)), eqA = ra ? eq.filter(e => dentro(e.dia, ra)) : null;
+  html(`${F.plat ? `<div class="banner">As listas e as equipes vêm da sincronização das contas e não têm plataforma: o filtro de plataforma não se aplica a esta pasta.</div>` : ""}
+  <div class="kpis">
+    ${kpi("Contas com lista", SB ? SB.contas_com_lista : null, null, {semComparacao: true, sub: SB ? `de ${nf.format(SB.contas.total)} contas Google (${pf.format(SB.contas_com_lista / (SB.contas.total || 1))})` : "", linha1: "listas por conta (média)", valor1: SB && SB.contas_com_lista ? nf1.format(SB.listas.length / SB.contas_com_lista) : "–", linha2: "contas ativas em 30 dias", valor2: SB ? nf.format(SB.contas.ativas_30d) : "–"})}
+    ${kpi("Listas criadas", SB ? ls.length : null, lsa ? lsa.length : null, {sub: perTxt()})}
+    ${kpi("Tamanho médio da lista", tam, tamA, {fmt: v => nf1.format(v), sub: "cantos e textos por missa · " + perTxt()})}
+    ${kpi("Equipes criadas", SB ? eqP.length : null, eqA ? eqA.length : null, {sub: SB ? `${nf.format(eq.length)} no total · ${perTxt()}` : perTxt()})}
+  </div>
+  <div class="grid">
+    ${card("gListasMes", "Listas por mês", "Listas criadas e contas que criaram", {wide: true, leg: [[C.navy, "Listas"], [C.teal, "Contas"]]})}
+    ${card("gPorConta", "Listas por conta", "Quantas contas têm 1, 2, 3… listas (todo o histórico)")}
+    ${card("gTam", "Tamanho das listas", "Listas por quantidade de cantos e textos · " + perTxt())}
+    ${card("gEqTam", "Tamanho das equipes", "Equipes por número de pessoas (todo o histórico)")}
+    ${card("gEqListas", "Listas por equipe", "Equipes por quantidade de listas compartilhadas (todo o histórico)")}
+  </div>`);
+  if (!SB) { ["gListasMes", "gPorConta", "gTam", "gEqTam", "gEqListas"].forEach(i => vazio(i, SEM_SB)); return; }
+  const lm = [...SB.listas_mes].sort((a, b) => a.mes.localeCompare(b.mes));
+  if (!lm.length) vazio("gListasMes", "Nenhuma lista ainda.");
+  else grafico("gListasMes", {labels: lm.map(x => fmtM(x.mes)), datasets: [{label: "Listas", data: lm.map(x => x.listas), backgroundColor: C.navy}, {label: "Contas", data: lm.map(x => x.contas), backgroundColor: C.teal}]});
+  const hist = (id, pares, rot) => { pares = pares.filter(p => p[1]); if (!pares.length) return vazio(id, semDados()); grafico(id, {labels: pares.map(p => rot(p[0])), datasets: [{label: "Quantidade", data: pares.map(p => p[1]), backgroundColor: C.navy}]}); };
+  const pc = [...SB.listas_por_conta].sort((a, b) => a.listas - b.listas);
+  const pcB = {}; pc.forEach(x => { const k = x.listas >= 10 ? "10+" : String(x.listas); pcB[k] = (pcB[k] || 0) + x.contas; });
+  hist("gPorConta", Object.entries(pcB), k => k + (k === "1" ? " lista" : " listas"));
+  const fx = n => n <= 4 ? "até 4" : n <= 8 ? "5 a 8" : n <= 12 ? "9 a 12" : n <= 16 ? "13 a 16" : n <= 20 ? "17 a 20" : "21+";
+  const ordem = ["até 4", "5 a 8", "9 a 12", "13 a 16", "17 a 20", "21+"];
+  const tg = group(ls, l => fx(l.itens));
+  hist("gTam", ordem.map(k => [k, (tg[k] || []).length]), k => k);
+  const et = group(eq, e => e.membros >= 10 ? "10+" : String(e.membros));
+  hist("gEqTam", Object.entries(et).map(([k, v]) => [k, v.length]).sort((a, b) => parseInt(a[0]) - parseInt(b[0])), k => k + (k === "1" ? " pessoa" : " pessoas"));
+  const el = group(eq, e => e.listas >= 10 ? "10+" : String(e.listas));
+  hist("gEqListas", Object.entries(el).map(([k, v]) => [k, v.length]).sort((a, b) => parseInt(a[0]) - parseInt(b[0])), k => k + (k === "1" ? " lista" : " listas"));
+};
+
+P.lacunas = () => {
+  const r = faixa();
+  const usados = contagemCantos(r);
+  const abertos = new Set(R.eventos("canto_aberto", r).map(e => e.alvo));
+  const doTempo = c => !F.tempo || (c.tempos || []).includes(F.tempo);
+  const cat = D.cantos.filter(doTempo);
+  const nunca = cat.filter(c => !usados[c.id] && !abertos.has("s:" + c.id));
+  const its = R.itens(r), totIt = sum(its, i => i.n), user = sum(its.filter(i => i.tipo === "user"), i => i.n);
+  const ad = SB ? SB.adicionados : [];
+  html(`<div class="kpis">
+    ${kpi("Cantos sem uso", SB ? nunca.length : null, null, {semComparacao: true, sub: `nem em lista nem abertos · ${perTxt()}`, linha1: F.tempo ? `do ${TEMPOS[F.tempo]} no livro` : "no livro", valor1: nf.format(cat.length), linha2: "parte do livro sem uso", valor2: SB && cat.length ? pf.format(nunca.length / cat.length) : "–"})}
+    ${kpi("Cantos fora do livro nas listas", SB && totIt ? user / totIt : null, null, {fmt: pf.format, semComparacao: true, sub: `dos itens das listas · ${perTxt()}`, linha1: "itens fora do livro", valor1: nf.format(user), linha2: "itens no total", valor2: nf.format(totIt)})}
+    ${kpi("Cantos adicionados pelas pessoas", SB ? sum(ad, x => x.cantos) : null, null, {semComparacao: true, sub: "escritos ou importados, todo o histórico", linha1: "contas que adicionaram", valor1: SB ? nf.format(SB.contas_adicionaram ?? 0) : "–", linha2: "", valor2: ""})}
+    ${kpi("Aberturas de cantos adicionados", SB ? sum(R.eventos("canto_aberto", r).filter(e => e.alvo === "s:adicionado"), e => e.qtd) : null, null, {semComparacao: true, sub: `no app · ${perTxt()}`, linha1: "de todas as aberturas", valor1: SB ? pf.format(sum(R.eventos("canto_aberto", r).filter(e => e.alvo === "s:adicionado"), e => e.qtd) / (sum(R.eventos("canto_aberto", r), e => e.qtd) || 1)) : "–", linha2: "", valor2: ""})}
+  </div>
+  <div class="grid">
+    ${card("gNuncaTempo", "Cantos sem uso por tempo do livro", "Quantos cantos de cada tempo litúrgico ninguém escolheu nem abriu · " + perTxt())}
+    ${card("gAdMes", "Cantos adicionados por mês", "Cantos fora do livro que as pessoas escreveram ou importaram", {leg: [[C.navy, "Cantos"], [C.teal, "Contas"]]})}
+    ${card("gNunca", "Lista dos cantos sem uso", "Pelo número no livro" + (F.tempo ? " · " + TEMPOS[F.tempo] : ""), {wide: true})}
+  </div>`);
+  if (!SB) { ["gNuncaTempo", "gAdMes", "gNunca"].forEach(i => vazio(i, SEM_SB)); return; }
+  const tt = Object.keys(TEMPOS).concat(["solenidades"]);
+  const NT = {...TEMPOS, solenidades: "Solenidades", "": "Sem tempo definido"};
+  const linhas = [...tt, ""].map(t => {
+    const doT = D.cantos.filter(c => t ? (c.tempos || []).includes(t) : !(c.tempos || []).length);
+    const sem = doT.filter(c => !usados[c.id] && !abertos.has("s:" + c.id)).length;
+    return {t: NT[t], v: sem, x: doT.length ? pf.format(sem / doT.length) + " de " + nf.format(doT.length) : ""};
+  }).filter(l => l.v);
+  barrasH("gNuncaTempo", linhas.sort((a, b) => b.v - a.v));
+  const am = [...ad].sort((a, b) => a.mes.localeCompare(b.mes));
+  if (!am.length) vazio("gAdMes", "Ninguém adicionou cantos ainda.");
+  else grafico("gAdMes", {labels: am.map(x => fmtM(x.mes)), datasets: [{label: "Cantos", data: am.map(x => x.cantos), backgroundColor: C.navy}, {label: "Contas", data: am.map(x => x.contas), backgroundColor: C.teal}]});
+  if (!nunca.length) return vazio("gNunca", "Todos os cantos foram usados no período.");
+  $("#gNunca").innerHTML = `<div class="tw"><table><thead><tr><th class="n">Nº</th><th>Canto</th><th>Tempo do livro</th><th>Tom</th><th>Vídeo-aula</th></tr></thead><tbody>${nunca.map(c => `<tr><td class="n">${esc(c.num)}</td><td>${esc(c.titulo)}</td><td>${esc((c.tempos || []).map(t => NT[t] || t).join(", ") || "–")}</td><td>${esc(c.tom || "–")}</td><td>${c.video ? "sim" : "–"}</td></tr>`).join("")}</tbody></table></div>`;
+};
+
+P.site = () => {
+  const r = faixa(), ra = faixa(true);
+  const pl = F.plat === "web" ? "" : F.plat;  // no site a plataforma é a do visitante
+  const ev = rr => SB ? SB.site.filter(s => dentro(s.dia, rr) && (!pl || s.plataforma === pl)) : [];
+  const s = ev(r), sa = ra ? ev(ra) : null;
+  const q = (l, e) => l ? sum(l.filter(x => typeof e === "string" ? x.evento === e : e(x.evento)), x => x.quantidade) : null;
+  const vis = q(s, "visita"), visA = q(sa, "visita");
+  const bx = q(s, e => e.startsWith("baixar:")), bxA = q(sa, e => e.startsWith("baixar:"));
+  html(`<div class="kpis">
+    ${kpi("Visitas ao site", SB ? vis : null, visA, {sub: `aberturas da página · ${perTxt()}`})}
+    ${kpi("Cliques para baixar", SB ? bx : null, bxA, {sub: `Android ${nf.format(q(s, "baixar:android") || 0)} · Windows ${nf.format(q(s, "baixar:windows") || 0)}`})}
+    ${kpi("Visitas que clicaram em baixar", SB && vis ? bx / vis : null, visA ? bxA / visA : null, {fmt: pf.format, pp: true, sub: "cliques ÷ visitas · " + perTxt()})}
+    ${kpi("Abriram no navegador", SB ? q(s, "abrir_navegador") : null, q(sa, "abrir_navegador"), {sub: "versão online · " + perTxt()})}
+  </div>
+  <div class="grid">
+    ${card("gVis", "Visitas por " + balde().nome, "Visitas e cliques para baixar", {wide: true, leg: [[C.navy, "Visitas"], [C.teal, "Cliques para baixar"]]})}
+    ${card("gOrig", "De onde vêm as visitas", "Site de origem (só o domínio)")}
+    ${card("gPlatSite", "Aparelho de quem visita", "Visitas por sistema")}
+    ${card("gVideos", "Vídeos de ajuda assistidos", "Primeiro play de cada vídeo na visita")}
+    ${card("gFunil", "Do site ao app", "Visitas, cliques para baixar e downloads no período")}
+  </div>`);
+  if (!SB) { ["gVis", "gOrig", "gPlatSite", "gVideos", "gFunil"].forEach(i => vazio(i, SEM_SB)); return; }
+  const b = balde(), ks = eixo(r, b);
+  const sv = serie(s.filter(x => x.evento === "visita"), "dia", x => x.quantidade, r, b, ks);
+  const sb2 = serie(s.filter(x => x.evento.startsWith("baixar:")), "dia", x => x.quantidade, r, b, ks || sv.ks);
+  if (!s.length) vazio("gVis", semDados());
+  else grafico("gVis", {labels: (ks || sv.ks).map(b.rot), datasets: [{label: "Visitas", data: sv.v, backgroundColor: C.navy}, {label: "Cliques para baixar", data: sb2.v, backgroundColor: C.teal}]});
+  const ORIG = {"l.wl.co": "WhatsApp", "lm.facebook.com": "Facebook", "l.facebook.com": "Facebook", "l.instagram.com": "Instagram", "www.google.com": "Google", "": "Direto ou link salvo"};
+  const og = group(s.filter(x => x.evento === "visita"), x => ORIG[x.origem || ""] || x.origem);
+  barrasH("gOrig", Object.entries(og).map(([k, l]) => ({t: k, v: sum(l, x => x.quantidade)})).sort((a, b) => b.v - a.v).slice(0, 12));
+  const PN = {android: "Android", apple: "iPhone, iPad e Mac", windows: "Windows", other: "Outros"};
+  const pg = group(s.filter(x => x.evento === "visita"), "plataforma");
+  barrasH("gPlatSite", Object.entries(pg).map(([k, l]) => ({t: PN[k] || k, v: sum(l, x => x.quantidade)})).sort((a, b) => b.v - a.v));
+  const VN = {"video:instalar-android": "Instalar no Android", "video:atualizar-android": "Atualizar no Android", "video:instalar-windows": "Instalar no Windows", "video:usar-android": "Como usar"};
+  const vg = group(s.filter(x => x.evento.startsWith("video:")), "evento");
+  barrasH("gVideos", Object.entries(vg).map(([k, l]) => ({t: VN[k] || k.slice(6), v: sum(l, x => x.quantidade)})).sort((a, b) => b.v - a.v));
+  const dl = sum(R.downloads(r), x => x.n);
+  barrasH("gFunil", [{t: "Visitas ao site", v: vis}, {t: "Cliques para baixar", v: bx, x: vis ? pf.format(bx / vis) : ""}, {t: "Downloads do instalador", v: dl, alt: true, x: "GitHub"}], {vazio: semDados()});
+};
+
+P.qualidade = () => {
+  const r = faixa(), ra = faixa(true);
+  const pr = rr => SB ? SB.problemas.filter(p => dentro(p.dia, rr) && platOk(p.plataforma)) : [];
+  const p = pr(r), pa = ra ? pr(ra) : null;
+  const ab = sum(R.eventos("canto_aberto", r), x => x.qtd);
+  html(`<div class="banner">Só contagens. O texto que a pessoa escreve no “Reportar problema” fica fora do painel, e o título só aparece quando é de um canto ou texto do livro.</div>
+  <div class="kpis">
+    ${kpi("Problemas relatados", SB ? sum(p, x => x.n) : null, pa ? sum(pa, x => x.n) : null, {menorMelhor: true, sub: perTxt()})}
+    ${kpi("Cantos com relato", SB ? new Set(p.filter(x => x.canto).map(x => x.canto)).size : null, pa ? new Set(pa.filter(x => x.canto).map(x => x.canto)).size : null, {menorMelhor: true, sub: "cantos e textos do livro · " + perTxt()})}
+    ${kpi("Relatos por mil cantos abertos", SB && ab ? sum(p, x => x.n) / ab * 1000 : null, null, {fmt: v => nf1.format(v), semComparacao: true, sub: perTxt(), linha1: "cantos abertos", valor1: nf.format(ab), linha2: "", valor2: ""})}
+    ${kpi("Versão com mais relatos", null, null, {semComparacao: true, sub: perTxt(), linha1: "relatos nela", valor1: "–", linha2: "", valor2: ""})}
+  </div>
+  <div class="grid">
+    ${card("gPrDia", "Relatos por " + balde().nome, "Problemas enviados pelo app", {wide: true})}
+    ${card("gPrTipo", "Por tipo", "Tipo escolhido pela pessoa")}
+    ${card("gPrCanto", "Cantos com mais relatos", "Só cantos e textos do livro")}
+  </div>`);
+  const pv = group(p, "versao"), top = Object.entries(pv).map(([v, l]) => [v, sum(l, x => x.n)]).sort((a, b) => b[1] - a[1])[0];
+  const k4 = $(".kpis .kpi:nth-child(4)"); k4.querySelector(".v").textContent = top ? top[0] : "–"; k4.querySelector(".cmp b").textContent = top ? nf.format(top[1]) : "–";
+  if (!SB) { ["gPrDia", "gPrTipo", "gPrCanto"].forEach(i => vazio(i, SEM_SB)); return; }
+  const b = balde(), ks = eixo(r, b), s = serie(p, "dia", x => x.n, r, b, ks);
+  if (!p.length) vazio("gPrDia", "Nenhum problema relatado " + perEm() + ".");
+  else grafico("gPrDia", {labels: (ks || s.ks).map(b.rot), datasets: [{label: "Relatos", data: s.v, backgroundColor: C.navy}]});
+  const tg = group(p, "tipo");
+  barrasH("gPrTipo", Object.entries(tg).map(([k, l]) => ({t: k, v: sum(l, x => x.n)})).sort((a, b) => b.v - a.v), {vazio: "Nenhum relato no período."});
+  const cg = group(p.filter(x => x.canto), "canto");
+  barrasH("gPrCanto", Object.entries(cg).map(([k, l]) => ({t: k, v: sum(l, x => x.n)})).sort((a, b) => b.v - a.v).slice(0, 15), {vazio: "Nenhum relato sobre cantos do livro no período."});
+};
+
+P.sobre = () => {
+  html(`<div class="sobre">
+    <h2>Sobre este painel</h2>
+    <p>O <b>Aleluia!</b> é o app do livro de cantos da Arquidiocese de Passo Fundo, para Android, Windows e navegador, que desenvolvi em Flutter. Este painel mostra como ele é usado: quem baixa, quantos aparelhos abrem o app, quais cantos as comunidades escolhem em cada tempo litúrgico, em que tom cantam e o que falta no livro.</p>
+    <h3>Como os dados chegam aqui</h3>
+    <div class="flow">
+      <div><b>1. Fontes</b>Supabase (Postgres) com o uso anônimo do app, as contas, as listas e as equipes; GitHub com os downloads de cada versão; o catálogo de cantos do site.</div>
+      <div><b>2. Agregação em SQL</b>A função <code>painel_dados()</code> roda no banco e devolve só contagens. Só a chave de serviço pode chamá-la.</div>
+      <div><b>3. GitHub Actions</b>Todo dia às 6h30 um script Python junta as fontes, aplica os filtros de privacidade e grava o <code>dados.json</code>. A chave fica nos Secrets.</div>
+      <div><b>4. Painel</b>HTML estático no GitHub Pages, com Chart.js. Os filtros e as comparações com o período anterior são calculados no navegador.</div>
+    </div>
+    <h3>Privacidade (LGPD)</h3>
+    <ul>
+      <li>As estatísticas de uso são <b>anônimas e agregadas</b>: o app conta, por exemplo, “canto 591 aberto 37 vezes hoje”, com um código aleatório de aparelho que não liga a nome, e-mail nem conta. Dá para desligar em Configurações → Privacidade.</li>
+      <li>Nada de e-mail, nome, foto, nome de lista, título de canto escrito pela pessoa nem o texto do “Reportar problema” sai do banco. O código do aparelho também não: o painel recebe só contagens.</li>
+      <li>O painel não mostra nada além do que o app e o site prometem na pergunta “O app ou o site coletam dados?”.</li>
+    </ul>
+    <h3>Como ler</h3>
+    <ul>
+      <li><b>Aparelhos ativos</b> é a melhor medida de “quantas pessoas usam”, porque o login é opcional. Conta a partir da versão 1.0.1 (15/12/2026) e só aparelhos com as estatísticas ligadas.</li>
+      <li><b>Listas, tons, equipes e cantos adicionados</b> vêm só de quem entra com a conta Google.</li>
+      <li><b>Tempo litúrgico</b> de uma lista: o da missa do domingo seguinte à criação da lista, pelo calendário romano (Advento, Natal, Quaresma, Semana Santa, Páscoa, Pentecostes e Tempo Comum).</li>
+      <li><b>Downloads</b> contam cliques no instalador, não pessoas. O histórico diário começa em 15/12/2026. As versões 1.0.1 a 1.0.9 do repositório antigo foram de teste e ficam fora, a menos que o filtro as inclua.</li>
+      <li>Os dados de teste do desenvolvimento (contas e aparelhos) estão incluídos nos números.</li>
+      <li>Comparação: os KPIs comparam o período escolhido com o período anterior de mesmo tamanho. Verde é melhora e vermelho é piora; em problemas relatados, cair é melhora.</li>
+    </ul>
+    <p style="color:var(--muted);font-size:12.5px">Código: <a href="https://github.com/AlexandreKovaleski/AlexandreKovaleski.github.io/tree/main/paineis/aleluia">paineis/aleluia</a> no GitHub (SQL, Python, workflow e este HTML).</p>
+  </div>`);
+};
+
+/* ====================================================== montagem */
+function html(s) { $("#main").innerHTML = (!SB && F.pasta !== "sobre" ? `<div class="banner">Por enquanto o painel mostra só os downloads e o catálogo. Os dados do app (uso, listas, equipes, site e problemas) aparecem quando a ligação com o Supabase estiver ativa.</div>` : "") + s; }
+function render() {
+  charts.splice(0).forEach(c => c.destroy());
+  document.querySelectorAll("#nav button").forEach(b => b.setAttribute("aria-current", b.dataset.p === F.pasta));
+  $("#fPer").classList.toggle("on", F.per !== 30); $("#fPlat").classList.toggle("on", !!F.plat);
+  $("#fTempo").classList.toggle("on", !!F.tempo); $("#fTeste").classList.toggle("on", !!F.teste);
+  P[F.pasta]();
+  const h = new URLSearchParams(); h.set("p", F.pasta); if (F.per !== 30) h.set("per", F.per); if (F.plat) h.set("plat", F.plat); if (F.tempo) h.set("tempo", F.tempo); if (F.teste) h.set("teste", 1);
+  history.replaceState(null, "", "#" + h.toString());
+}
+function init() {
+  $("#nav").innerHTML = PASTAS.map(([id, nome, svg]) => `<button data-p="${id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${svg}</svg>${nome}</button>`).join("");
+  $("#nav").onclick = e => { const b = e.target.closest("button"); if (b) { F.pasta = b.dataset.p; render(); window.scrollTo(0, 0); } };
+  $("#fTempo").innerHTML += ORDEM_TEMPOS.map(t => `<option value="${t}">${TEMPOS[t]}</option>`).join("");
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (PASTAS.some(p => p[0] === h.get("p"))) F.pasta = h.get("p");
+  if (h.has("per")) F.per = +h.get("per"); if (h.has("plat")) F.plat = h.get("plat"); if (h.has("tempo")) F.tempo = h.get("tempo"); if (h.has("teste")) F.teste = 1;
+  $("#fPer").value = F.per; $("#fPlat").value = F.plat; $("#fTempo").value = F.tempo; $("#fTeste").value = F.teste;
+  $("#fPer").onchange = e => { F.per = +e.target.value; render(); };
+  $("#fPlat").onchange = e => { F.plat = e.target.value; render(); };
+  $("#fTempo").onchange = e => { F.tempo = e.target.value; render(); };
+  $("#fTeste").onchange = e => { F.teste = +e.target.value; render(); };
+  $("#limpar").onclick = () => { Object.assign(F, {per: 30, plat: "", tempo: "", teste: 0}); $("#fPer").value = 30; $("#fPlat").value = ""; $("#fTempo").value = ""; $("#fTeste").value = 0; render(); };
+  render();
+}
+
+fetch(new URLSearchParams(location.search).get("dados") || "dados.json", {cache: "no-cache"}).then(r => r.json()).then(j => {
+  D = j; SB = j.supabase || null;
+  D.cantos.forEach(c => { CANTO[c.id] = c; });
+  const at = new Date(j.atualizado);
+  HOJE = SB?.hoje || new Intl.DateTimeFormat("en-CA", {timeZone: "America/Sao_Paulo"}).format(at);
+  $("#upd").textContent = at.toLocaleString("pt-BR", {timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit"});
+  init();
+}).catch(e => { $("#main").innerHTML = `<div class="banner">Não foi possível ler os dados (${esc(e.message)}).</div>`; });
+</script>
+</body>
+</html>
