@@ -117,6 +117,29 @@
 
       <article class="project">
         <div class="project-head">
+          <h3>Mercado de trabalho de Passo Fundo e região (Novo CAGED)</h3>
+          <span class="tag">Python · DuckDB · SQL · GitHub Actions</span>
+        </div>
+        <p>
+          Painel com dados públicos do Novo CAGED: saldo de empregos, rotatividade por setor,
+          salário médio de admissão, ocupações que mais contratam e perfil dos admitidos, com
+          Passo Fundo comparado à região, ao RS e ao Brasil.
+        </p>
+        <ul class="feat">
+          <li><strong>ETL em Python:</strong> baixa os microdados do FTP do Ministério do Trabalho (cerca de 4 milhões de linhas por mês), limpa e recorta a região, tratando declarações fora do prazo e exclusões.</li>
+          <li><strong>Modelagem dimensional:</strong> fato de movimentações e dimensões de tempo, município, setor (CNAE), ocupação (CBO), tipo de movimentação e perfil, em DuckDB.</li>
+          <li><strong>SQL:</strong> views de indicadores, como saldo em 12 meses, reposições e pedidos de demissão por setor e salário de entrada.</li>
+          <li><strong>Automação:</strong> um workflow do GitHub Actions confere o FTP todo dia e, quando sai o mês novo, processa, testa e publica os dados sozinho. Também tem um script de carga para o Qlik Sense.</li>
+        </ul>
+        <div class="links">
+          <a href="demos/mercado-trabalho-caged.html">Abrir o painel</a>
+          <a href="https://github.com/AlexandreKovaleski/painel-caged-passo-fundo" target="_blank" rel="noopener">Código e arquitetura</a>
+        </div>
+        <p class="note">Dados reais e públicos, atualizados automaticamente todo mês.</p>
+      </article>
+
+      <article class="project">
+        <div class="project-head">
           <h3>Monitoramento de armazenamento do tenant</h3>
           <span class="tag">Qlik Cloud · Governança de dados</span>
         </div>

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mercado de trabalho de Passo Fundo e região | Novo CAGED</title>
+<meta name="description" content="Painel com dados públicos do Novo CAGED: saldo de empregos, rotatividade por setor, salário médio de admissão e perfil dos admitidos em Passo Fundo e região. Atualizado todo mês por GitHub Actions.">
+<style>
+:root{--bg:#eef1f5;--card:#fff;--ink:#191919;--muted:#666;--line:#e2e6ec;--navy2:#0d2a4f;
+  --s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--neg:#ec4647;--grid:#eef0f3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+aside{background:var(--navy2);color:#fff;padding:16px 12px;display:flex;flex-direction:column;gap:6px}
+aside .logo{background:#fff;color:var(--navy2);border-radius:8px;padding:14px;font-weight:700;text-align:center;margin-bottom:8px}
+aside .logo small{display:block;font-weight:400;color:var(--muted);font-size:11px}
+aside .lbl{font-size:11px;opacity:.7;margin:10px 4px 2px}
+aside button.tab{all:unset;cursor:pointer;padding:8px 10px;border-radius:6px;font-size:13px}
+aside button.tab.on{background:#1f4d85}
+aside button.tab:hover,aside button.tab:focus-visible{background:#1a4377}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:#173c6a;border:1px solid #2c5a92;border-radius:6px;padding:2px;gap:2px}
+.seg button{all:unset;cursor:pointer;text-align:center;padding:6px 4px;border-radius:4px;font-size:12.5px}
+.seg button.on{background:#fff;color:var(--navy2);font-weight:600}
+aside .back{margin-top:auto;color:#cfe0f5;font-size:12px;text-decoration:none;padding:8px 4px}
+aside .upd{font-size:11px;opacity:.75;padding:0 4px}
+aside .upd a{color:#cfe0f5}
+main{padding:14px;min-width:0}
+.note{background:#eaf3fd;border:1px solid #c5dcf6;color:#1b4a80;border-radius:8px;padding:8px 12px;font-size:12.5px;margin-bottom:12px}
+.note.err{background:#fff1f0;border-color:#f3c2c0;color:#8a1f1d}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.kpi h3{margin:0;font-size:13px;font-weight:600;color:var(--muted)}
+.kpi .v{font-size:26px;font-weight:600;margin:2px 0 6px}
+.kpi .row{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--muted)}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:1.4fr 1fr}.g11{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr 1fr}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+.card h2{font-size:14px;margin:0}
+.card .sub{margin:2px 0 8px;color:var(--muted);font-size:12px}
+.h260{position:relative;height:260px}.h300{position:relative;height:300px}.h420{position:relative;height:420px}
+.foot{color:var(--muted);font-size:11.5px;margin-top:10px;line-height:1.5}
+.sheet{display:none}.sheet.on{display:block}
+.stack{display:grid;gap:12px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{font-weight:600;color:var(--muted);font-size:11.5px;cursor:pointer;user-select:none}
+tr.foco td{font-weight:600}
+th.txt,td.txt{text-align:left;white-space:normal}
+.tbl{max-height:420px;overflow:auto}
+details{margin-top:6px;font-size:12px;color:var(--muted)}
+details summary{cursor:pointer}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(2,1fr)}.g2,.g11,.g3{grid-template-columns:1fr}}
+@media (max-width:760px){.app{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="logo">Mercado de trabalho<small id="logoSub">Passo Fundo · Novo CAGED</small></div>
+  <div class="lbl">Recorte</div>
+  <div class="seg" role="group" aria-label="Recorte geográfico">
+    <button class="on" data-e="municipio" id="bMun">Passo Fundo</button>
+    <button data-e="regiao">Região</button>
+  </div>
+  <div class="lbl">Pastas</div>
+  <button class="tab on" data-s="geral">Visão geral</button>
+  <button class="tab" data-s="setores">Setores e rotatividade</button>
+  <button class="tab" data-s="ocupacoes">Ocupações e salários</button>
+  <button class="tab" data-s="perfil">Perfil e desligamentos</button>
+  <button class="tab" data-s="regiao">Municípios da região</button>
+  <a class="back" href="../index.html#projetos">← voltar ao portfólio</a>
+  <div class="upd" id="upd"></div>
+</aside>
+<main>
+  <div class="note" id="aviso">Carregando os dados do Novo CAGED…</div>
+
+  <section class="sheet on" id="geral">
+    <div class="kpis" id="kpis"></div>
+    <div class="grid g2">
+      <div class="card"><h2>Saldo de empregos por mês</h2><p class="sub">Admissões menos desligamentos, com declarações fora do prazo e exclusões</p><div class="h260"><canvas id="cSaldo"></canvas></div></div>
+      <div class="card"><h2>Admissões e desligamentos</h2><p class="sub">Vínculos formais (CLT) por mês</p><div class="h260"><canvas id="cMov"></canvas></div></div>
+    </div>
+    <div class="card" style="margin-top:12px"><h2>Ritmo de geração de empregos comparado</h2><p class="sub">Saldo acumulado em 12 meses para cada 100 movimentações (média de admissões e desligamentos). Permite comparar recortes de tamanhos diferentes.</p><div class="h300"><canvas id="cComp"></canvas></div></div>
+  </section>
+
+  <section class="sheet" id="setores">
+    <div class="grid g11">
+      <div class="card"><h2>Saldo em 12 meses por setor</h2><p class="sub">Seção da CNAE 2.0 · azul cria vagas, vermelho fecha</p><div class="h420"><canvas id="cSetor"></canvas></div></div>
+      <div class="card"><h2>Pedidos de demissão por setor</h2><p class="sub">% dos desligamentos que partiram do trabalhador, últimos 12 meses</p><div class="h420"><canvas id="cVol"></canvas></div></div>
+    </div>
+    <div class="card" style="margin-top:12px"><h2>Rotatividade por setor (últimos 12 meses)</h2>
+      <p class="sub">Reposições = menor valor entre admissões e desligamentos: vagas abertas só para repor quem saiu. Clique no cabeçalho para ordenar.</p>
+      <div class="tbl"><table id="tSetor"></table></div>
+    </div>
+  </section>
+
+  <section class="sheet" id="ocupacoes">
+    <div class="grid g11">
+      <div class="card"><h2>Salário médio de admissão</h2><p class="sub">Valores nominais, R$ · média e mediana mensais</p><div class="h300"><canvas id="cSal"></canvas></div></div>
+      <div class="card"><h2>Ocupações que mais admitiram</h2><p class="sub">CBO 2002 · admissões nos últimos 12 meses</p><div class="h300"><canvas id="cCbo"></canvas></div></div>
+    </div>
+    <div class="card" style="margin-top:12px"><h2>Ocupações: admissões, saldo e salário de entrada</h2><p class="sub">20 ocupações com mais admissões nos últimos 12 meses</p><div class="tbl"><table id="tCbo"></table></div></div>
+  </section>
+
+  <section class="sheet" id="perfil">
+    <div class="grid g3">
+      <div class="card"><h2>Admitidos por faixa etária</h2><p class="sub">Últimos 12 meses</p><div class="h260"><canvas id="cIdade"></canvas></div></div>
+      <div class="card"><h2>Admitidos por escolaridade</h2><p class="sub">Últimos 12 meses</p><div class="h260"><canvas id="cEsc"></canvas></div></div>
+      <div class="card"><h2>Salário de admissão por sexo</h2><p class="sub">Média dos últimos 12 meses, R$</p><div class="h260"><canvas id="cSexo"></canvas></div></div>
+    </div>
+    <div class="card" style="margin-top:12px"><h2>Motivos de desligamento</h2><p class="sub">Últimos 12 meses</p><div class="h260"><canvas id="cMot"></canvas></div></div>
+  </section>
+
+  <section class="sheet" id="regiao">
+    <div class="grid g11">
+      <div class="card"><h2>Saldo em 12 meses por município</h2><p class="sub" id="subMun">15 maiores saldos da região</p><div class="h420"><canvas id="cMun"></canvas></div></div>
+      <div class="card"><h2>Todos os municípios da região</h2><p class="sub">Últimos 12 meses · clique no cabeçalho para ordenar</p><div class="tbl"><table id="tMun"></table></div></div>
+    </div>
+  </section>
+
+  <p class="foot" id="rodape">Fonte: microdados do Novo CAGED (Ministério do Trabalho e Emprego / PDET). O pipeline em Python baixa os arquivos todo mês, limpa, carrega num modelo dimensional em DuckDB e gera os indicadores com views SQL.
+  O código está no <a href="https://github.com/AlexandreKovaleski/painel-caged-passo-fundo">GitHub</a>.</p>
+</main>
+</div>
+
+<script src="../assets/vendor/chart.umd.min.js"></script>
+<script>
+const DADOS = new URLSearchParams(location.search).get('dados')
+  || 'https://raw.githubusercontent.com/AlexandreKovaleski/painel-caged-passo-fundo/main/data/marts/painel.json';
+const C={s1:'#257de0',s2:'#f47230',s3:'#00b894',s4:'#f2a600',neg:'#ec4647',grid:'#eef0f3',ink:'#191919'};
+const $=id=>document.getElementById(id);
+const num=v=>v==null?'–':Math.round(v).toLocaleString('pt-BR');
+const sinal=v=>v==null?'–':(v>0?'+':'')+num(v);
+const brl=v=>v==null?'–':'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:0});
+const pct=(v,d=1)=>v==null?'–':(v*100).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d})+'%';
+const rows=b=>b?b.linhas.map(l=>Object.fromEntries(b.colunas.map((c,i)=>[c,l[i]]))):[];
+const mesAno=c=>{const m=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][c%100-1];return `${m}/${Math.floor(c/100)}`};
+
+Chart.defaults.font.family='system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif';Chart.defaults.color='#666';Chart.defaults.locale='pt-BR';
+Chart.defaults.plugins.tooltip.backgroundColor='#191919';Chart.defaults.plugins.tooltip.padding=8;
+const base=(o={})=>({maintainAspectRatio:false,responsive:true,animation:{duration:250},
+  interaction:{mode:'index',intersect:false},plugins:{legend:{display:false}},...o});
+const yAxis=(fmt=num)=>({grid:{color:C.grid},border:{display:false},ticks:{callback:v=>fmt(v)}});
+const xAxis={grid:{display:false},ticks:{maxRotation:0,autoSkipPadding:10}};
+const legendTop={display:true,position:'top',align:'end',labels:{boxWidth:10,boxHeight:10}};
+const mk=(id,cfg)=>new Chart($(id),cfg);
+const hbar=(id,fmt,extra={})=>mk(id,{type:'bar',data:{labels:[],datasets:[{data:[],backgroundColor:C.s1,borderRadius:4,borderSkipped:'start',maxBarThickness:18}]},
+  options:base({indexAxis:'y',interaction:{mode:'nearest',axis:'y',intersect:false},
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+fmt(c.raw)}}},
+    scales:{x:{...yAxis(fmt)},y:{grid:{display:false},ticks:{color:C.ink,autoSkip:false,font:{size:11}}}},...extra})});
+
+let P=null, escopo='municipio', charts={};
+const truncar=(s,n=34)=>s.length>n?s.slice(0,n-1)+'…':s;
+
+function tabela(id,cols,dados,destaque){
+  const t=$(id); let ord={k:null,asc:false};
+  const draw=()=>{const d=[...dados]; if(ord.k){d.sort((a,b)=>{const x=a[ord.k],y=b[ord.k];return (typeof x==='string'?x.localeCompare(y,'pt-BR'):(x??-1e12)-(y??-1e12))*(ord.asc?1:-1)})}
+    t.innerHTML='<thead><tr>'+cols.map(c=>`<th data-k="${c.k}"${c.f?'':' class="txt"'}>${c.t}${ord.k===c.k?(ord.asc?' ▲':' ▼'):''}</th>`).join('')+'</tr></thead><tbody>'+
+      d.map(r=>`<tr class="${destaque&&destaque(r)?'foco':''}">`+cols.map(c=>`<td${c.f?'':' class="txt"'}>${c.f?c.f(r[c.k]):r[c.k]}</td>`).join('')+'</tr>').join('')+'</tbody>';
+    t.querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;ord={k,asc:ord.k===k?!ord.asc:false};draw();});};
+  draw();
+}
+
+function criarGraficos(){
+  charts.saldo=mk('cSaldo',{type:'bar',data:{labels:[],datasets:[{label:'Saldo',data:[],backgroundColor:[],borderRadius:4,borderSkipped:'start',maxBarThickness:22}]},
+    options:base({plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' Saldo: '+sinal(c.raw)}}},scales:{x:xAxis,y:yAxis(sinal)}})});
+  charts.mov=mk('cMov',{type:'line',data:{labels:[],datasets:[
+      {label:'Admissões',data:[],borderColor:C.s1,backgroundColor:C.s1,borderWidth:2,pointRadius:0,pointHoverRadius:4,tension:.2},
+      {label:'Desligamentos',data:[],borderColor:C.s2,backgroundColor:C.s2,borderWidth:2,pointRadius:0,pointHoverRadius:4,tension:.2}]},
+    options:base({plugins:{legend:legendTop,tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${num(c.raw)}`}}},scales:{x:xAxis,y:yAxis()}})});
+  const linha=(label,cor)=>({label,data:[],borderColor:cor,backgroundColor:cor,borderWidth:2,pointRadius:0,pointHoverRadius:4,tension:.2,spanGaps:true});
+  charts.comp=mk('cComp',{type:'line',data:{labels:[],datasets:[linha('Passo Fundo',C.s1),linha('Região',C.s2),linha('Rio Grande do Sul',C.s3),linha('Brasil',C.s4)]},
+    options:base({plugins:{legend:legendTop,tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${c.raw==null?'–':c.raw.toLocaleString('pt-BR',{maximumFractionDigits:1})}`}}},scales:{x:xAxis,y:yAxis(v=>v.toLocaleString('pt-BR',{maximumFractionDigits:1}))}})});
+  charts.setor=hbar('cSetor',sinal);
+  charts.vol=hbar('cVol',v=>pct(v,0));
+  charts.sal=mk('cSal',{type:'line',data:{labels:[],datasets:[
+      {label:'Média',data:[],borderColor:C.s1,backgroundColor:C.s1,borderWidth:2,pointRadius:0,pointHoverRadius:4,tension:.2},
+      {label:'Mediana',data:[],borderColor:C.s2,backgroundColor:C.s2,borderWidth:2,pointRadius:0,pointHoverRadius:4,tension:.2,borderDash:[5,4]}]},
+    options:base({plugins:{legend:legendTop,tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${brl(c.raw)}`}}},scales:{x:xAxis,y:yAxis(brl)}})});
+  charts.cbo=hbar('cCbo',num);
+  const vbar=(id,fmt)=>mk(id,{type:'bar',data:{labels:[],datasets:[{data:[],backgroundColor:C.s1,borderRadius:4,borderSkipped:'start',maxBarThickness:36}]},
+    options:base({interaction:{mode:'nearest',axis:'x',intersect:false},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+fmt(c.raw)}}},scales:{x:{...xAxis,ticks:{autoSkip:false,maxRotation:0,font:{size:10.5}}},y:yAxis(fmt)}})});
+  charts.idade=vbar('cIdade',num); charts.esc=vbar('cEsc',num); charts.sexo=vbar('cSexo',brl);
+  charts.mot=hbar('cMot',num);
+  charts.mun=hbar('cMun',sinal);
+}
+
+function setHbar(ch,itens,label,valor,cor){
+  ch.data.labels=itens.map(i=>truncar(label(i)));ch.data.datasets[0].data=itens.map(valor);
+  ch.data.datasets[0].backgroundColor=cor?itens.map(cor):C.s1;ch.update();
+}
+
+function render(){
+  const sm=rows(P.saldo_mensal[escopo]);
+  const ult=sm[sm.length-1]||{}; const ant12=sm[sm.length-13];
+  const sal=rows(P.salario_mensal[escopo]); const salU=sal[sal.length-1]||{}; const salA=sal[sal.length-13];
+  const adm12=sm.slice(-12).reduce((s,r)=>s+r.admissoes,0), des12=sm.slice(-12).reduce((s,r)=>s+r.desligamentos,0);
+  const kpi=(t,v,l1,v1,l2,v2)=>`<div class="kpi"><h3>${t}</h3><div class="v">${v}</div><div class="row"><span>${l1}</span><span>${v1}</span></div><div class="row"><span>${l2}</span><span>${v2}</span></div></div>`;
+  $('kpis').innerHTML=
+    kpi(`Saldo em ${mesAno(ult.competencia)}`,sinal(ult.saldo),'admissões',num(ult.admissoes),'desligamentos',num(ult.desligamentos))+
+    kpi('Saldo em 12 meses',sinal(ult.saldo_12m),'12 meses antes',ant12?sinal(ant12.saldo_12m):'–','no ano',sinal(ult.saldo_no_ano))+
+    kpi('Admissões em 12 meses',num(adm12),'média por mês',num(adm12/12),'desligamentos',num(des12))+
+    kpi('Reposições em 12 meses',num(Math.min(adm12,des12)),'das saídas repostas',pct(des12?Math.min(adm12,des12)/des12:null,0),'',' ')+
+    kpi(`Salário de admissão`,brl(salU.salario_medio),'mediana',brl(salU.salario_mediano),'um ano antes',salA?brl(salA.salario_medio):'–');
+
+  const lab=sm.map(r=>r.mes_ano);
+  charts.saldo.data.labels=lab;charts.saldo.data.datasets[0].data=sm.map(r=>r.saldo);
+  charts.saldo.data.datasets[0].backgroundColor=sm.map(r=>r.saldo<0?C.neg:C.s1);charts.saldo.update();
+  charts.mov.data.labels=lab;charts.mov.data.datasets[0].data=sm.map(r=>r.admissoes);charts.mov.data.datasets[1].data=sm.map(r=>r.desligamentos);charts.mov.update();
+
+  const set=rows(P.setores[escopo]).filter(r=>r.secao!=='Z');
+  const porSaldo=[...set].sort((a,b)=>b.saldo_12m-a.saldo_12m);
+  setHbar(charts.setor,porSaldo,r=>r.secao_descricao,r=>r.saldo_12m,r=>r.saldo_12m<0?C.neg:C.s1);
+  const porVol=set.filter(r=>r.desligamentos_12m>=30).sort((a,b)=>b.pct_voluntario-a.pct_voluntario);
+  setHbar(charts.vol,porVol,r=>r.secao_descricao,r=>r.pct_voluntario);
+  tabela('tSetor',[{k:'secao_descricao',t:'Setor'},{k:'grupamento',t:'Grupamento'},{k:'admissoes_12m',t:'Admissões',f:num},{k:'desligamentos_12m',t:'Desligamentos',f:num},
+    {k:'saldo_12m',t:'Saldo',f:sinal},{k:'reposicoes_12m',t:'Reposições',f:num},{k:'taxa_reposicao',t:'Saídas repostas',f:v=>pct(v,0)},
+    {k:'pct_voluntario',t:'A pedido',f:v=>pct(v,0)},{k:'pct_sem_justa_causa',t:'Sem justa causa',f:v=>pct(v,0)},{k:'salario_medio_admissao',t:'Salário de admissão',f:brl}],set);
+
+  charts.sal.data.labels=sal.map(r=>r.mes_ano);charts.sal.data.datasets[0].data=sal.map(r=>r.salario_medio);charts.sal.data.datasets[1].data=sal.map(r=>r.salario_mediano);charts.sal.update();
+  const cbo=rows(P.ocupacoes[escopo]);
+  setHbar(charts.cbo,cbo.slice(0,12),r=>r.ocupacao,r=>r.admissoes_12m);
+  tabela('tCbo',[{k:'ocupacao',t:'Ocupação'},{k:'grande_grupo',t:'Grande grupo'},{k:'admissoes_12m',t:'Admissões',f:num},{k:'desligamentos_12m',t:'Desligamentos',f:num},
+    {k:'saldo_12m',t:'Saldo',f:sinal},{k:'salario_medio_admissao',t:'Salário de admissão',f:brl}],cbo);
+
+  const perf=rows(P.perfil[escopo]);
+  const ordemIdade=['Até 17','18 a 24','25 a 29','30 a 39','40 a 49','50 a 64','65 ou mais'];
+  const id=ordemIdade.map(k=>perf.find(r=>r.atributo==='faixa_etaria'&&r.categoria===k)).filter(Boolean);
+  charts.idade.data.labels=id.map(r=>r.categoria);charts.idade.data.datasets[0].data=id.map(r=>r.admissoes);charts.idade.update();
+  const esc=perf.filter(r=>r.atributo==='escolaridade'&&!r.categoria.includes('Não identificado'));
+  charts.esc.data.labels=esc.map(r=>r.categoria.replace(/^\d\.\s*/,'').split(' '));charts.esc.data.datasets[0].data=esc.map(r=>r.admissoes);charts.esc.update();
+  const sx=perf.filter(r=>r.atributo==='sexo'&&r.categoria!=='Não identificado');
+  charts.sexo.data.labels=sx.map(r=>r.categoria);charts.sexo.data.datasets[0].data=sx.map(r=>r.salario_medio);charts.sexo.update();
+  const mot=rows(P.motivos[escopo]);
+  setHbar(charts.mot,mot,r=>r.natureza,r=>r.desligamentos);
+}
+
+function renderFixos(){
+  const comp=rows(P.comparativo); const rec={municipio:0,regiao:1,uf:2,brasil:3};
+  const comps=[...new Set(comp.map(r=>r.competencia))].sort();
+  const serie={}; comp.forEach(r=>{(serie[r.recorte]??={})[r.competencia]=r;});
+  const ritmo=k=>comps.map((c,i)=>{if(i<11)return null;const ult=comps.slice(i-11,i+1).map(x=>serie[k]?.[x]).filter(Boolean);if(ult.length<12)return null;
+    const s=ult.reduce((a,r)=>a+r.saldo,0),m=ult.reduce((a,r)=>a+(r.admissoes+r.desligamentos)/2,0);return m?100*s/m:null;});
+  const rotulo=c=>comp.find(r=>r.competencia===c).mes_ano;
+  charts.comp.data.labels=comps.slice(11).map(rotulo);
+  Object.entries(rec).forEach(([k,i])=>charts.comp.data.datasets[i].data=ritmo(k).slice(11));
+  charts.comp.data.datasets[1].label=`Região (${P.meta.municipios_na_regiao} municípios)`;charts.comp.update();
+
+  const mun=rows(P.municipios);
+  const top=[...mun].sort((a,b)=>b.saldo_12m-a.saldo_12m).slice(0,15);
+  setHbar(charts.mun,top,r=>r.municipio,r=>r.saldo_12m,r=>r.saldo_12m<0?C.neg:(r.is_municipio_foco?C.s2:C.s1));
+  $('subMun').textContent=`15 maiores saldos entre os ${mun.length} municípios da região · Passo Fundo em laranja`;
+  tabela('tMun',[{k:'municipio',t:'Município'},{k:'admissoes_12m',t:'Admissões',f:num},{k:'desligamentos_12m',t:'Desligamentos',f:num},{k:'saldo_12m',t:'Saldo',f:sinal}],mun,r=>r.is_municipio_foco);
+}
+
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b));escopo=b.dataset.e;
+  $('logoSub').textContent=(escopo==='municipio'?P.meta.municipio_foco:`Região de ${P.meta.regiao}`)+' · Novo CAGED';render();});
+document.querySelectorAll('button.tab').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('button.tab').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.sheet').forEach(s=>s.classList.toggle('on',s.id===b.dataset.s));
+  Object.values(charts).forEach(c=>c.resize());});
+
+fetch(DADOS,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(p=>{
+  P=p; const m=p.meta;
+  $('aviso').innerHTML=`Dados reais e públicos do <strong>Novo CAGED</strong>, de ${mesAno(m.competencia_inicial)} a ${mesAno(m.competencia_final)}. `+
+    `"Região" é a região geográfica ${m.nivel_regiao==='imediata'?'imediata':'intermediária'} de ${m.regiao} (IBGE), com ${m.municipios_na_regiao} municípios. Só vínculos formais.`;
+  $('upd').innerHTML=`Dados até ${mesAno(m.competencia_final)}<br>Atualizado em ${new Date(m.gerado_em).toLocaleDateString('pt-BR')}`;
+  criarGraficos(); renderFixos(); render();
+}).catch(e=>{
+  $('aviso').className='note err';
+  $('aviso').textContent='Não consegui carregar os dados agora ('+e.message+'). A primeira carga é feita pela automação mensal do repositório; tente de novo mais tarde.';
+});
+</script>
+</body>
+</html>
