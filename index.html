@@ -163,48 +163,31 @@
 
       <article class="project">
         <div class="project-head">
-          <h3>Aleluia! Cantos e Orações: app em Flutter</h3>
-          <span class="tag">Flutter · Dart · SQLite · Supabase</span>
+          <h3>Aleluia!: app em Flutter e painel de uso</h3>
+          <span class="tag">Flutter · Supabase · SQL · Python · GitHub Actions</span>
         </div>
         <p>
-          Aplicativo do livro de cantos da Arquidiocese de Passo Fundo, para Android, iPhone e
-          Windows. Reúne 773 cantos com partitura e cifra, as leituras da missa e o calendário
-          litúrgico, e funciona sem internet.
+          Aplicativo do livro de cantos da Arquidiocese de Passo Fundo, para Android, Windows
+          e navegador. Reúne 773 cantos com partitura e cifra, as leituras da missa e o
+          calendário litúrgico, e funciona sem internet. Tem troca de tom, listas de missa
+          compartilhadas com a equipe e conta Google com sincronização.
         </p>
-        <ul class="feat">
-          <li>Troca de tom da cifra, rolagem automática e suporte a pedal Bluetooth para virar a página</li>
-          <li>Listas de missa com o tom e a velocidade de cada canto, compartilhadas por código ou com uma equipe</li>
-          <li>Conta Google com sincronização entre aparelhos e gravações de ensaio presas ao canto</li>
-          <li>Conteúdo atualizado sem publicar versão nova: scripts em Python montam e versionam os pacotes de cantos e leituras</li>
-          <li>Impressão em PDF, testes automatizados e instalador para Windows</li>
-        </ul>
-        <div class="links">
-          <a href="https://alexandrekovaleski.github.io/aleluia-app/" target="_blank" rel="noopener">Página de download</a>
-        </div>
-        <p class="note">Projeto pessoal. O código é privado.</p>
-      </article>
-
-      <article class="project">
-        <div class="project-head">
-          <h3>Painel de uso do app Aleluia!</h3>
-          <span class="tag">SQL · Python · GitHub Actions · Chart.js</span>
-        </div>
         <p>
-          Painel com dados reais que mostra como o app é usado: downloads por versão e
-          plataforma, aparelhos ativos, os cantos mais escolhidos em cada tempo litúrgico,
-          em que tom as comunidades cantam, os cantos que ninguém usa e o que as pessoas
-          adicionam fora do livro.
+          Para acompanhar o uso, montei um painel com dados reais, no mesmo padrão dos meus
+          painéis de RH: downloads por versão, aparelhos ativos, os cantos mais escolhidos em
+          cada tempo litúrgico, em que tom as comunidades cantam e o que falta no livro.
+          Uma função SQL no Supabase entrega só contagens, sem dados pessoais (LGPD), e um
+          pipeline em Python no GitHub Actions atualiza os dados todo dia.
         </p>
-        <ul class="feat">
-          <li>Agregação em SQL no Supabase (Postgres): o painel recebe só contagens, sem dados pessoais (LGPD)</li>
-          <li>Pipeline em Python no GitHub Actions, todo dia, juntando banco, downloads do GitHub e catálogo de cantos</li>
-          <li>Painel estático no padrão dos meus painéis de RH, com filtros e comparação com o período anterior</li>
-        </ul>
+        <a class="shot" href="paineis/aleluia/#p=cantos&amp;per=0">
+          <img src="assets/aleluia-painel.png" alt="Painel de uso do app Aleluia!: cantos mais escolhidos nas listas por tempo litúrgico e cantos mais abertos no app" loading="lazy">
+        </a>
         <div class="links">
           <a href="paineis/aleluia/">Abrir o painel</a>
-          <a href="https://github.com/AlexandreKovaleski/AlexandreKovaleski.github.io/tree/main/paineis/aleluia" target="_blank" rel="noopener">Código</a>
+          <a href="https://partitura-arquipf.github.io/" target="_blank" rel="noopener">Página de download do app</a>
+          <a href="https://github.com/AlexandreKovaleski/AlexandreKovaleski.github.io/tree/main/paineis/aleluia" target="_blank" rel="noopener">Código do painel</a>
         </div>
-        <p class="note">Dados reais e agregados. A coleta de uso começou na versão 1.0.1 (dez/2026).</p>
+        <p class="note">Projeto pessoal. O código do app é privado; o do painel é público. Dados reais e agregados, coletados desde a versão 1.0.1 (dez/2026).</p>
       </article>
     </section>
 
